@@ -1,0 +1,101 @@
+import json
+import logging
+from datetime import UTC, datetime
+from typing import Any
+
+from pydantic import ValidationError
+
+from predictive_observability.domain import LogRecord
+
+logger = logging.getLogger(__name__)
+
+_LEVELS = {
+    "TRACE": "DEBUG",
+    "DEBUG": "DEBUG",
+    "INFO": "INFO",
+    "NOTICE": "INFO",
+    "WARN": "WARNING",
+    "WARNING": "WARNING",
+    "ERROR": "ERROR",
+    "ERR": "ERROR",
+    "FATAL": "CRITICAL",
+    "CRITICAL": "CRITICAL",
+}
+
+
+def parse_timestamp(value: Any, default: datetime | None = None) -> datetime:
+    if value is None:
+        if default is None:
+            raise ValueError("timestamp is required")
+        return default
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=value.tzinfo or UTC).astimezone(UTC)
+    if isinstance(value, (int, float)) or str(value).replace(".", "", 1).isdigit():
+        numeric = float(value)
+        if numeric > 1e17:
+            numeric /= 1e9
+        elif numeric > 1e13:
+            numeric /= 1e6
+        elif numeric > 1e10:
+            numeric /= 1e3
+        return datetime.fromtimestamp(numeric, UTC)
+    text = str(value).strip()
+    if text.endswith("Z"):
+        text = f"{text[:-1]}+00:00"
+    parsed = datetime.fromisoformat(text)
+    return parsed.replace(tzinfo=parsed.tzinfo or UTC).astimezone(UTC)
+
+
+def normalise_log(
+    raw: str | dict[str, Any],
+    *,
+    timestamp: Any = None,
+    labels: dict[str, str] | None = None,
+) -> LogRecord:
+    """Normalise structured or plain-text logs without dropping the original payload."""
+    labels = labels or {}
+    raw_message = raw if isinstance(raw, str) else json.dumps(raw, separators=(",", ":"))
+    try:
+        payload = json.loads(raw) if isinstance(raw, str) else dict(raw)
+        if not isinstance(payload, dict):
+            payload = {}
+    except (json.JSONDecodeError, TypeError):
+        payload = {}
+
+    message = str(payload.get("message") or payload.get("msg") or raw_message)
+    level_value = str(payload.get("level") or labels.get("level") or "INFO").upper()
+    service = str(payload.get("service") or labels.get("service") or "unknown")
+    event_timestamp = payload.get("timestamp") or payload.get("time") or timestamp
+    record = LogRecord(
+        timestamp=parse_timestamp(event_timestamp),
+        service=service,
+        level=_LEVELS.get(level_value, "INFO"),
+        message=message,
+        event=payload.get("event") or payload.get("event_type"),
+        trace_id=payload.get("trace_id"),
+        request_id=payload.get("request_id"),
+        raw_message=raw_message,
+        labels={str(key): str(value) for key, value in labels.items()},
+    )
+    return record
+
+
+def safe_normalise_log(
+    raw: str | dict[str, Any],
+    *,
+    timestamp: Any = None,
+    labels: dict[str, str] | None = None,
+) -> LogRecord | None:
+    try:
+        return normalise_log(raw, timestamp=timestamp, labels=labels)
+    except (ValueError, TypeError, ValidationError) as exc:
+        logger.warning("Skipping invalid log record: %s", exc)
+        return None
+
+
+def deduplicate_and_sort(records: list[LogRecord]) -> list[LogRecord]:
+    unique: dict[tuple[Any, ...], LogRecord] = {}
+    for record in records:
+        key = (record.timestamp, record.service, record.message, record.request_id)
+        unique[key] = record
+    return sorted(unique.values(), key=lambda item: item.timestamp)

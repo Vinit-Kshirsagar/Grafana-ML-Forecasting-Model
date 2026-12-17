@@ -1,0 +1,110 @@
+processing:
+  aggregation_seconds: 60
+  history_hours: 24
+  forecast_horizon_minutes: 15
+  retraining_hours: 24
+  correlation_window_seconds: 120
+  min_metric_samples: 6
+  min_log_windows: 6
+  log_contamination: 0.05
+  log_anomaly_threshold: 0.68
+  metric_anomaly_threshold: 0.72
+  prediction_confidence: 0.95
+  seasonal_period_minutes: 60
+  loki_max_entries: 10000
+  query_step_seconds: 15
+
+loki_query: '{environment="local"} | json'
+
+# $service is replaced for each configured service. Models can differ by metric.
+metrics:
+  cpu_usage_percent:
+    query: 'demo_cpu_usage_percent{service="$service"}'
+    unit: percent
+    direction: high
+    degradation_threshold: 90
+    model: ets
+  memory_usage_percent:
+    query: 'demo_memory_usage_percent{service="$service"}'
+    unit: percent
+    direction: high
+    degradation_threshold: 90
+    model: seasonal_naive
+  disk_usage_percent:
+    query: 'demo_disk_usage_percent{service="$service"}'
+    unit: percent
+    direction: high
+    degradation_threshold: 90
+    model: seasonal_naive
+  network_throughput_bytes_per_second:
+    query: 'demo_network_throughput_bytes_per_second{service="$service"}'
+    unit: bytes_per_second
+    direction: both
+    model: seasonal_naive
+  http_requests_per_second:
+    query: 'demo_http_requests_per_second{service="$service"}'
+    unit: requests_per_second
+    direction: both
+    model: seasonal_naive
+  http_response_duration_seconds:
+    query: 'demo_http_response_duration_seconds{service="$service"}'
+    unit: seconds
+    direction: high
+    degradation_threshold: 1.5
+    model: ets
+  http_error_rate_percent:
+    query: 'demo_http_error_rate_percent{service="$service"}'
+    unit: percent
+    direction: high
+    degradation_threshold: 10
+    model: seasonal_naive
+  active_connections:
+    query: 'demo_active_connections{service="$service"}'
+    unit: connections
+    direction: high
+    model: seasonal_naive
+
+services:
+  api-gateway:
+    type: api
+    environment: local
+    criticality: high
+    dependencies: [auth-service, payment-service]
+    demo_url: http://api-gateway:8080
+  auth-service:
+    type: api
+    environment: local
+    criticality: high
+    dependencies: [database]
+    demo_url: http://auth-service:8080
+  payment-service:
+    type: api
+    environment: local
+    criticality: critical
+    dependencies: [database]
+    demo_url: http://payment-service:8080
+  background-worker:
+    type: worker
+    environment: local
+    criticality: medium
+    dependencies: [database]
+    demo_url: http://background-worker:8080
+  database:
+    type: database
+    environment: local
+    criticality: critical
+    dependencies: []
+    demo_url: http://database:8080
+
+# Deterministic, non-remediating failure scenarios exposed by the demo services.
+scenarios:
+  SIM-01: {name: cpu_spike, expected_metrics: [cpu_usage_percent, http_response_duration_seconds], expected_logs: [cpu_pressure]}
+  SIM-02: {name: memory_spike, expected_metrics: [memory_usage_percent], expected_logs: [memory_pressure]}
+  SIM-03: {name: database_connection_failures, expected_metrics: [http_error_rate_percent, active_connections], expected_logs: [database_connection_failed]}
+  SIM-04: {name: traffic_surge, expected_metrics: [http_requests_per_second, cpu_usage_percent], expected_logs: [traffic_surge]}
+  SIM-05: {name: slow_database_queries, expected_metrics: [http_response_duration_seconds], expected_logs: [slow_database_query]}
+  SIM-06: {name: auth_failures, expected_metrics: [http_error_rate_percent], expected_logs: [authentication_failed]}
+  SIM-07: {name: service_downtime, expected_metrics: [http_error_rate_percent], expected_logs: [service_unavailable]}
+  SIM-08: {name: network_degradation, expected_metrics: [http_response_duration_seconds, network_throughput_bytes_per_second], expected_logs: [network_timeout]}
+  SIM-09: {name: disk_growth, expected_metrics: [disk_usage_percent], expected_logs: [disk_capacity_warning]}
+  SIM-10: {name: worker_backlog, expected_metrics: [active_connections, http_response_duration_seconds], expected_logs: [worker_backlog]}

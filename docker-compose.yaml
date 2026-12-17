@@ -1,0 +1,196 @@
+name: predictive-observability
+
+x-python-service: &python-service
+  image: predictive-observability:local
+  environment: &python-environment
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-observability}:${POSTGRES_PASSWORD:-change-me-local-only}@postgres:5432/${POSTGRES_DB:-observability}
+    LOKI_URL: http://loki:3100
+    PROMETHEUS_URL: http://prometheus:9090
+    SERVICE_CONFIG: /app/config/services.yaml
+    MODEL_DIR: /models
+    STATE_DIR: /state
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    PROCESSING_INTERVAL_SECONDS: ${PROCESSING_INTERVAL_SECONDS:-60}
+  volumes:
+    - ./config/services.yaml:/app/config/services.yaml:ro
+
+x-demo-service: &demo-service
+  <<: *python-service
+  command: ["python", "-m", "predictive_observability.simulator"]
+  environment:
+    <<: *python-environment
+    ENVIRONMENT: local
+    SIMULATION_INTERVAL_SECONDS: "2"
+  volumes:
+    - demo_logs:/var/log/demo
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+    interval: 10s
+    timeout: 3s
+    retries: 10
+    start_period: 10s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-observability}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+      POSTGRES_DB: ${POSTGRES_DB:-observability}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["--config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./deploy/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki_data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./deploy/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.7.2
+    command: ["run", "/etc/alloy/config.alloy", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data"]
+    volumes:
+      - ./deploy/alloy.yaml:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy
+      - demo_logs:/var/log/demo:ro
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  api-gateway:
+    <<: *demo-service
+    environment:
+      <<: *python-environment
+      SERVICE_NAME: api-gateway
+      SERVICE_TYPE: api
+      LOG_FILE: /var/log/demo/api-gateway.log
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  auth-service:
+    <<: *demo-service
+    environment:
+      <<: *python-environment
+      SERVICE_NAME: auth-service
+      SERVICE_TYPE: api
+      LOG_FILE: /var/log/demo/auth-service.log
+
+  payment-service:
+    <<: *demo-service
+    environment:
+      <<: *python-environment
+      SERVICE_NAME: payment-service
+      SERVICE_TYPE: api
+      LOG_FILE: /var/log/demo/payment-service.log
+
+  background-worker:
+    <<: *demo-service
+    environment:
+      <<: *python-environment
+      SERVICE_NAME: background-worker
+      SERVICE_TYPE: worker
+      LOG_FILE: /var/log/demo/background-worker.log
+
+  database:
+    <<: *demo-service
+    environment:
+      <<: *python-environment
+      SERVICE_NAME: database
+      SERVICE_TYPE: database
+      LOG_FILE: /var/log/demo/database.log
+
+  intelligence-api:
+    <<: *python-service
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["python", "-m", "predictive_observability.api"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - ./config/services.yaml:/app/config/services.yaml:ro
+      - model_state:/models
+      - ml_state:/state
+    restart: unless-stopped
+
+  ml-worker:
+    <<: *python-service
+    command: ["python", "-m", "predictive_observability.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      intelligence-api:
+        condition: service_healthy
+      loki:
+        condition: service_started
+      prometheus:
+        condition: service_started
+    volumes:
+      - ./config/services.yaml:/app/config/services.yaml:ro
+      - model_state:/models
+      - ml_state:/state
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me-local-only}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      POSTGRES_USER: ${POSTGRES_USER:-observability}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+      POSTGRES_DB: ${POSTGRES_DB:-observability}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - intelligence-api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  loki_data:
+  prometheus_data:
+  grafana_data:
+  alloy_data:
+  demo_logs:
+  model_state:
+  ml_state:

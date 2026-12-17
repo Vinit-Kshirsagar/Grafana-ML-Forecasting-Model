@@ -1,0 +1,235 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Intelligence API",
+      "type": "link",
+      "url": "http://localhost:8000/docs",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Forecast, prediction interval and actual",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "WITH ranked AS (\n  SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.service, f.metric, f.timestamp ORDER BY f.generated_at DESC) AS rn\n  FROM forecasts f\n  WHERE f.service = ${service:sqlstring} AND f.metric = ${metric:sqlstring} AND $__timeFilter(f.timestamp)\n)\nSELECT r.timestamp AS time, r.predicted, r.lower_bound, r.upper_bound, a.actual\nFROM ranked r\nLEFT JOIN residuals a ON a.service = r.service AND a.metric = r.metric AND a.timestamp = r.timestamp\nWHERE r.rn = 1 ORDER BY r.timestamp",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "Forecast residual",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT timestamp AS time, residual FROM residuals WHERE service = ${service:sqlstring} AND metric = ${metric:sqlstring} AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Residual anomaly score",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT timestamp AS time, score FROM residuals WHERE service = ${service:sqlstring} AND metric = ${metric:sqlstring} AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Predictive degradation warnings",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT timestamp, service, anomaly_type, severity, score, evidence FROM anomalies WHERE anomaly_type LIKE 'predictive_%' AND $__timeFilter(timestamp) ORDER BY timestamp DESC LIMIT 50",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Current forecast deviations",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT timestamp, service, anomaly_type, severity, score, model_version FROM anomalies WHERE anomaly_type LIKE '%forecast_deviation' AND $__timeFilter(timestamp) ORDER BY timestamp DESC LIMIT 50",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "predictive-observability",
+    "ml"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "intelligence-db"
+        },
+        "query": "SELECT DISTINCT service FROM forecasts ORDER BY 1",
+        "refresh": 2,
+        "includeAll": false,
+        "multi": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "metric",
+        "label": "Metric",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "intelligence-db"
+        },
+        "query": "SELECT DISTINCT metric FROM forecasts ORDER BY 1",
+        "refresh": 2,
+        "includeAll": false,
+        "multi": false,
+        "current": {},
+        "options": []
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "03 - Metric Forecasting",
+  "uid": "ml-metric-forecasting",
+  "version": 1
+}

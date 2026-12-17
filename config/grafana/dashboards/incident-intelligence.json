@@ -1,0 +1,340 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Intelligence API",
+      "type": "link",
+      "url": "http://localhost:8000/docs",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Open incidents",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT count(*) FROM incidents WHERE status IN ('open','investigating')",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "Critical incidents",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT count(*) FROM incidents WHERE severity='critical'",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Correlated anomalies",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT count(*) FROM anomalies WHERE incident_id IS NOT NULL",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Mean detection latency",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT COALESCE(EXTRACT(EPOCH FROM avg(created_at - window_end)), 0) AS seconds FROM anomalies",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Incident timeline",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT first_seen AS time, count(*) AS incidents FROM incidents WHERE $__timeFilter(first_seen) GROUP BY first_seen ORDER BY first_seen",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Incident investigation",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT incident_id, title, severity, status, first_seen, last_seen, affected_services, probable_cause, confidence, recommendations FROM incidents ORDER BY last_seen DESC LIMIT 100",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Severity distribution",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT severity, status, count(*) AS incidents FROM incidents GROUP BY severity, status ORDER BY severity",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 8,
+      "title": "Probable contributing causes",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 23,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT probable_cause, count(*) AS incidents, max(confidence) AS heuristic_confidence FROM incidents GROUP BY probable_cause ORDER BY incidents DESC",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 9,
+      "title": "Recent status changes",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "intelligence-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 23,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "intelligence-db"
+          },
+          "rawSql": "SELECT incident_id, from_status, to_status, timestamp, note FROM incident_status_history ORDER BY timestamp DESC LIMIT 50",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "predictive-observability",
+    "ml"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "04 - Incident Intelligence",
+  "uid": "ml-incident-intelligence",
+  "version": 1
+}
