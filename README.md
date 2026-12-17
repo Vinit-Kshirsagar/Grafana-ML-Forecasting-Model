@@ -1,29 +1,102 @@
 # Predictive Observability & Incident Intelligence
 
-A local-first, ML-powered Grafana platform for structured log anomaly detection, metric forecasting, residual anomaly detection, predictive degradation warnings, dependency-aware incident correlation, and incident investigation.
+> **ML-powered log anomaly detection, metric forecasting, and incident correlation for Grafana OSS.**
+
+Think of this project as a **smart control room for your applications**. It learns what normal behaviour looks like, spots unusual activity, forecasts near-term trends, and groups related symptoms into evidence-backed incidents.
+
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-OSS-F46800?logo=grafana&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-Apache%202.0-blue)
+
+---
+
+## Why this project?
+
+| Traditional monitoring | This platform |
+|---|---|
+| Static thresholds | Learns patterns and detects deviations |
+| Independent alerts | Correlates related logs and metrics into incidents |
+| Reactive investigation | Adds forecasts and predictive degradation warnings |
+| Manual evidence gathering | Keeps logs, forecasts, residuals, and recommendations with each incident |
+
+**Everything runs locally.** No proprietary cloud observability or ML service is required.
+
+## Key capabilities
+
+- **Log intelligence:** Drain3 templates, robust statistical detection, and Isolation Forest.
+- **Metric forecasting:** Seasonal Naive, ETS, and ARIMA with prediction intervals.
+- **Anomaly detection:** Forecast-interval violations and robust residual scoring.
+- **Early warnings:** Separate predictive warnings for expected future degradation.
+- **Incident correlation:** Temporal, service-dependency, and cross-signal grouping.
+- **Incident management:** Evidence, probable-cause ranking, recommendations, and lifecycle history.
+- **Grafana visualisation:** Five pre-provisioned operational dashboards.
+- **Failure simulation:** Ten controlled scenarios with ground-truth records.
+- **Reproducible research:** Offline tests, synthetic experiments, and TraceBench evaluation.
 
 ## Architecture
 
-Grafana Alloy collects JSON logs into Loki. Prometheus scrapes five synthetic application services plus the intelligence API and ML worker. The independent Python worker retrieves bounded telemetry windows, extracts Drain3 templates and log features, runs robust statistical and Isolation Forest detection, trains/validates forecasting models, compares actuals with forecasts, and correlates evidence into PostgreSQL incidents. FastAPI exposes the results; provisioned Grafana dashboards combine Prometheus, Loki, and PostgreSQL.
+```mermaid
+flowchart LR
+    A[Five demo services] -->|JSON logs| B[Grafana Alloy]
+    B --> C[(Loki)]
+    A -->|Metrics| D[(Prometheus)]
+    C --> E[Python ML worker]
+    D --> E
+    E -->|Anomalies, forecasts, incidents| F[(PostgreSQL)]
+    E -->|Versioned models| G[(Local artifacts)]
+    F --> H[FastAPI intelligence API]
+    C --> I[Grafana OSS]
+    D --> I
+    F --> I
+    H --> J[REST consumers]
+```
+
+The ML worker is independent of telemetry collection and API request handling. One detector or backend failure does not stop unrelated processing.
 
 ## Quick start
 
-Prerequisites: Docker with Compose v2. Linux and macOS are the deployment targets; the stack also runs under Docker Desktop on Windows.
+### Prerequisites
+
+- Docker Engine or Docker Desktop with **Compose v2**
+- Approximately **4 GB available memory** for the local demonstration
+- Python 3.11+ only if running tests or evaluation scripts locally
+
+### 1. Clone and configure
 
 ```bash
+git clone https://github.com/anishsmit23/Grafana-ML-Forecasting-Model.git
+cd Grafana-ML-Forecasting-Model
 cp .env.example .env
-# Change the local passwords in .env before starting.
+```
+
+On Windows PowerShell, use `copy .env.example .env` instead of `cp`.
+
+**Edit `.env` and replace the local-only passwords before starting.**
+
+### 2. Start the platform
+
+```bash
 docker compose --env-file .env up --build -d
 ```
 
-- Grafana: http://localhost:3000
-- Intelligence API and OpenAPI docs: http://localhost:8000/docs
-- Prometheus: http://localhost:9090
-- Loki readiness: http://localhost:3100/ready
+### 3. Open the interfaces
 
-All host bindings use localhost. Persistent volumes retain telemetry, incidents, model artifacts, and worker state. Models need approximately 6 completed one-minute windows for initial inference; the default seasonal period is 60 minutes, so forecasts become more useful as history accumulates.
+| Interface | URL |
+|---|---|
+| Grafana | http://localhost:3000 |
+| Intelligence API documentation | http://localhost:8000/docs |
+| Prometheus | http://localhost:9090 |
+| Loki readiness | http://localhost:3100/ready |
 
-## Inject a failure
+Use the Grafana credentials configured in `.env`. Host ports bind to `127.0.0.1`, and PostgreSQL is not exposed to the host.
+
+> **Warm-up:** Allow at least six completed one-minute windows for initial ML inference. Forecasts become more useful as longer history accumulates.
+
+## See detection in action
+
+Inject controlled database connection failures into the payment service:
 
 ```bash
 curl -X POST http://localhost:8000/api/v1/simulations \
@@ -31,68 +104,150 @@ curl -X POST http://localhost:8000/api/v1/simulations \
   -d '{"scenario_id":"SIM-03","service":"payment-service","duration_seconds":300}'
 ```
 
-The request activates `database_connection_failures`, records expected telemetry and a ground-truth label, and returns its end time. Watch **Log Anomalies**, **Metric Forecasting**, and **Incident Intelligence** in Grafana. Detection is asynchronous and normally appears after the affected complete aggregation window.
+What happens next:
 
-Scenarios `SIM-01` through `SIM-10` cover CPU, memory, database connections, traffic, slow queries, authentication, downtime, network, disk, and worker backlog. List runs at `GET /api/v1/simulations`.
+1. The payment service emits connection-error logs.
+2. Its error rate and active connections increase.
+3. The ML worker detects the abnormal log and metric behaviour.
+4. Related anomalies are correlated into an incident with supporting evidence.
+5. The incident appears in Grafana and through the REST API.
 
-## Main API endpoints
+For an automated end-to-end check after warm-up:
+
+```bash
+python scripts/validate_detection.py
+```
+
+Scenarios `SIM-01` through `SIM-10` cover CPU, memory, database connections, traffic, slow queries, authentication, downtime, network, disk, and worker backlog. View recorded runs at `GET /api/v1/simulations`.
+
+## Grafana dashboards
+
+| Dashboard | What you can inspect |
+|---|---|
+| **System Overview** | Service health, resource usage, request behaviour, anomalies, and incidents |
+| **Log Anomalies** | Log volume, errors, templates, anomaly scores, and raw evidence |
+| **Metric Forecasting** | Actual values, forecasts, intervals, residuals, and predictive warnings |
+| **Incident Intelligence** | Incident timelines, affected services, probable causes, and status history |
+| **Model Health** | Active versions, validation results, inference latency, failures, and input availability |
+
+## How the ML works—in simple terms
+
+1. **Learn:** Build a picture of normal log and metric behaviour.
+2. **Forecast:** Estimate what the next metric observations should look like.
+3. **Compare:** Measure how far reality differs from expectations.
+4. **Explain:** Preserve the logs, templates, residuals, and model versions behind each anomaly.
+5. **Correlate:** Combine related symptoms into one incident instead of many disconnected alerts.
+
+Anomaly scores and probable-cause confidence are **heuristics, not calibrated probabilities**. Correlation does not prove causation, and the platform never performs autonomous remediation.
+
+## REST API overview
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/health` | API, database, and last worker status |
-| GET | `/api/v1/anomalies` | Filtered/paginated anomaly events |
-| GET | `/api/v1/anomalies/{id}` | Evidence for one anomaly |
-| GET/PATCH | `/api/v1/incidents[/{id}]` | Incident list/details and lifecycle updates |
-| GET | `/api/v1/forecasts` | Predictions and intervals |
-| GET | `/api/v1/models` | Active model versions, configuration, and validation |
-| GET/POST | `/api/v1/simulations` | Ground-truth failure runs |
+| GET | `/health` | API, database, and worker health |
+| GET | `/api/v1/anomalies` | Filter and paginate anomalies |
+| GET | `/api/v1/anomalies/{id}` | Retrieve anomaly evidence |
+| GET | `/api/v1/incidents` | List and filter incidents |
+| GET | `/api/v1/incidents/{id}` | Incident details, anomalies, and history |
+| PATCH | `/api/v1/incidents/{id}` | Update incident lifecycle |
+| GET | `/api/v1/forecasts` | Forecast values and prediction intervals |
+| GET | `/api/v1/models` | Model versions, configuration, and validation |
+| GET/POST | `/api/v1/simulations` | List or create ground-truth failure runs |
 | GET | `/metrics` | Prometheus-compatible API metrics |
 
-Incident lifecycle: `open → investigating → resolved → closed`; invalid transitions return HTTP 409.
+Incident lifecycle: `open → investigating → resolved → closed`.
 
-## Local development
+## Project structure
 
-Python 3.11 or 3.12 is supported. All packages must be installed in an isolated environment.
+```text
+.
+├── config/
+│   ├── services.yaml              # Services, dependencies, metrics, and ML settings
+│   └── grafana/                   # Datasources and five dashboards
+├── deploy/                        # Docker, Alloy, Loki, and Prometheus configuration
+├── docs/                          # Architecture, deployment, API, research, and testing
+├── scripts/                       # Evaluation and verification utilities
+├── src/predictive_observability/  # API, worker, ML, storage, and simulator
+├── tests/                         # Offline unit and integration-style tests
+├── docker-compose.yaml
+└── pyproject.toml
+```
+
+## Development and verification
+
+Create an isolated Python environment:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate           # Windows: .venv\Scripts\activate
 pip install -e '.[dev]'
+```
+
+Run the checks:
+
+```bash
 pytest
 ruff check .
+python -m compileall -q src tests scripts
 ```
 
-For local API development, use `DATABASE_URL=sqlite:///./state/intelligence.db` and `SERVICE_CONFIG=config/services.yaml`. Loki and Prometheus URLs default to localhost. The API can start without those telemetry backends; the continuous worker requires them.
+Verify a running deployment:
 
 ```bash
-uvicorn predictive_observability.asgi:app --reload
-python -m predictive_observability.worker
+python scripts/smoke_test.py
+python scripts/smoke_test.py --require-ml --timeout 600
 ```
 
-## Reproducible evaluation
+For local API development, use `DATABASE_URL=sqlite:///./state/intelligence.db`. The continuous worker requires Loki and Prometheus; the API can start independently.
+
+## Reproducible ML evaluation
 
 ```bash
-# Synthetic forecasting, detection, and correlation comparison
-python -m predictive_observability.evaluation --output reports/synthetic-evaluation.json
+# Synthetic baselines, forecasting, detection, and correlation
+python -m predictive_observability.evaluation \
+  --output reports/synthetic-evaluation.json
 
-# Existing TraceBench preprocessed files; limits keep local evaluation bounded
+# Bounded TraceBench experiment using separately supplied data
 python scripts/evaluate_tracebench.py \
   --normal data/preprocessed/normal_trace.csv \
   --failure data/preprocessed/failure_trace.csv \
-  --max-rows 3000 --output reports/tracebench-evaluation.json
+  --max-rows 3000 \
+  --output reports/tracebench-evaluation.json
 ```
 
-Evaluation uses held-out data and chronological splits for time series. Scores and incident confidence are heuristic/non-probabilistic unless a report explicitly demonstrates calibration. The 5 GB local `data/` directory is intentionally not committed; see `docs/datasets.md` for dataset management and `docs/ml-research.md` for methods and limitations.
+The initial synthetic log Isolation Forest experiment achieved **F1 0.8696**. The bounded TraceBench split achieved **F1 0.0** and is retained as a negative result—not hidden or presented as success. These experiments do not establish production performance.
 
-## Operations
+The approximately **5 GB local dataset is intentionally excluded from Git**. See [dataset management](docs/datasets.md) for acquisition and evaluation guidance.
+
+## Configuration and operations
+
+- `config/services.yaml`: topology, criticality, PromQL, model selection, thresholds, history, horizon, retraining, and correlation.
+- `.env`: credentials, backend URLs, directories, worker interval, and logging.
+- Persistent Docker volumes retain telemetry, incidents, model artifacts, and worker state.
 
 ```bash
 docker compose ps
 docker compose logs -f ml-worker intelligence-api alloy
-docker compose down                 # preserve volumes
-docker compose down -v              # destructive: removes all demo state
+docker compose down                  # Preserve persistent data
+# docker compose down -v             # Destructive: deletes all local demo state
 ```
 
-Keep Grafana read/write credentials and PostgreSQL credentials out of source control. The included defaults are explicitly local-only. No autonomous remediation, cloud ML dependency, Kubernetes, or LLM-generated findings are included in the MVP.
+## Documentation
 
-More detail: `docs/architecture.md`, `docs/deployment.md`, `docs/api.md`, `docs/ml-research.md`, `docs/testing.md`, and `docs/evaluation-results.md`. The supplied PRD is at `docs/prd.md`.
+- [System architecture](docs/architecture.md)
+- [Deployment guide](docs/deployment.md)
+- [API reference](docs/api.md)
+- [ML methods and research](docs/ml-research.md)
+- [Initial evaluation results](docs/evaluation-results.md)
+- [Testing guide](docs/testing.md)
+- [Dataset management](docs/datasets.md)
+- [Database schema](docs/database-schema.md)
+- [Product requirements](docs/prd.md)
+
+## Scope and limitations
+
+This is an **end-to-end MVP**, not an autonomous incident-resolution system. It requires warm-up history, can produce false positives or miss anomalies, and needs further evaluation on independent operational workloads. Kubernetes, distributed tracing, cloud-dependent inference, LLM-generated findings, and automatic remediation are intentionally outside the current scope.
+
+## License
+
+Apache License 2.0.
