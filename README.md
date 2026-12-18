@@ -167,7 +167,7 @@ Incident lifecycle: `open → investigating → resolved → closed`.
 ├── deploy/                        # Docker, Alloy, Loki, and Prometheus configuration
 ├── docs/                          # Architecture, deployment, API, research, and testing
 ├── scripts/                       # Evaluation and verification utilities
-├── src/predictive_observability/  # API, worker, ML, storage, and simulator
+├── src/predictive_observability/  # API, worker, ML, storage, gateway, payment, and simulator
 ├── tests/                         # Offline unit and integration-style tests
 ├── docker-compose.yaml
 └── pyproject.toml

@@ -2,9 +2,9 @@
 
 ## Runtime flow
 
-1. Five simulator containers produce structured JSON logs and Prometheus metrics for `api-gateway`, `auth-service`, `payment-service`, `background-worker`, and `database`.
+1. `api-gateway` and `payment-service` are FastAPI applications backed by PostgreSQL. A load generator sends them a repeating checkout cycle. `auth-service`, `background-worker`, and `database` remain telemetry simulators. All five emit structured JSON logs and Prometheus metrics.
 2. Alloy tails the shared log files, parses timestamps, adds labels/structured metadata, retries Loki writes, and retains positions in a persistent volume. Original JSON lines remain intact.
-3. Prometheus scrapes the simulators every five seconds and the API/worker for self-observability.
+3. Prometheus scrapes the demo services every five seconds and the API/worker for self-observability.
 4. The independent ML worker retrieves bounded historical windows. SQLite is supported for offline development; Compose uses PostgreSQL.
 5. Drain3 extracts templates. One-minute log windows contain count, severity, template, rarity, entropy, and variation features. Robust median/MAD and Isolation Forest detectors produce separate evidence-backed events.
 6. Metric observations are deduplicated, aligned, aggregated, and short internal gaps interpolated. Seasonal naive, ETS, and ARIMA implementations expose a common fit/predict interface with prediction intervals. A requested model is promoted only if held-out chronological RMSE is no worse than seasonal naive.
