@@ -31,6 +31,7 @@ loki.process "demo_logs" {
       environment = "environment",
       trace_id  = "trace_id",
       request_id = "request_id",
+      route     = "route",
     }
   }
 
@@ -47,6 +48,7 @@ loki.process "demo_logs" {
     values = {
       trace_id   = "trace_id",
       request_id = "request_id",
+      route      = "route",
     }
   }
 
