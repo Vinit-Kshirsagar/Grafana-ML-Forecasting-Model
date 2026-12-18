@@ -136,7 +136,14 @@ def create_payment_app(
                 request_id=request_id,
                 trace_id=trace_id,
             )
-            failed = "database_connection_failures" in active
+            failed = any(
+                scenario in active
+                for scenario in (
+                    "database_connection_failures",
+                    "auth_failures",
+                    "service_downtime",
+                )
+            )
             telemetry.observe(duration, error=failed, db_seconds=db_seconds)
             telemetry.publish()
             return {

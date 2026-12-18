@@ -76,8 +76,37 @@ def test_payment_failures_switch_on_and_off(tmp_path):
         assert app.state.telemetry.published["cpu"] == 25
         assert app.state.telemetry.published["error_rate"] < 35
 
-        rejected = client.post("/simulate/memory_spike", json={"duration_seconds": 60})
+        rejected = client.post("/simulate/unknown_scenario", json={"duration_seconds": 60})
         assert rejected.status_code == 400
+
+
+def test_gateway_and_payment_keep_all_existing_scenarios(tmp_path):
+    expected = {
+        "memory_spike": ("memory_pressure", "memory", 90),
+        "auth_failures": ("authentication_failed", "error_rate", 20),
+        "service_downtime": ("service_unavailable", "up", 0),
+        "network_degradation": ("network_timeout", "network", 30_000),
+        "disk_growth": ("disk_capacity_warning", "disk", 90),
+        "worker_backlog": ("worker_backlog", "queue", 100),
+    }
+    app = create_payment_app(
+        store=MemoryCheckoutStore(),
+        log_file=tmp_path / "payment.log",
+        burn_cpu=False,
+    )
+    with TestClient(app) as client:
+        for scenario, (event, metric, boundary) in expected.items():
+            switched = client.post(f"/simulate/{scenario}", json={"duration_seconds": 60})
+            assert switched.status_code == 200, scenario
+            response = client.post("/checkout", json={"amount_cents": 100})
+            assert response.status_code in {200, 503}
+            value = app.state.telemetry.published[metric]
+            if metric in {"up", "network"}:
+                assert value <= boundary
+            else:
+                assert value >= boundary
+            assert events(tmp_path / "payment.log")[-1]["event"] == event
+            assert client.delete(f"/simulate/{scenario}").status_code == 200
 
 
 def test_failure_metrics_follow_the_active_switch(tmp_path):
@@ -131,9 +160,7 @@ def test_gateway_forwards_request_id_and_can_fail_its_own_database(tmp_path):
         assert events(log_file)[-1]["route"] == "/api/checkout"
         assert events(log_file)[-1]["request_id"] == request_id
 
-        client.post(
-            "/simulate/database_connection_failures", json={"duration_seconds": 60}
-        )
+        client.post("/simulate/database_connection_failures", json={"duration_seconds": 60})
         rejected = client.post("/api/checkout", json={"amount_cents": 900})
         assert rejected.status_code == 503
         assert len(payment.calls) == 1

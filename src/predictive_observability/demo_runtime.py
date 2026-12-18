@@ -33,12 +33,18 @@ from predictive_observability.demo_metrics import (
     UP,
 )
 
-STAGE1_SCENARIOS = frozenset(
+SUPPORTED_SCENARIOS = frozenset(
     {
         "cpu_spike",
+        "memory_spike",
         "database_connection_failures",
-        "slow_database_queries",
         "traffic_surge",
+        "slow_database_queries",
+        "auth_failures",
+        "service_downtime",
+        "network_degradation",
+        "disk_growth",
+        "worker_backlog",
     }
 )
 
@@ -106,6 +112,38 @@ def outcome_for(active: set[str], duration: float) -> tuple[str, str, str]:
             "traffic_surge",
             "Unexpected traffic increase is saturating request workers",
         )
+    if "memory_spike" in active:
+        return (
+            "WARNING",
+            "memory_pressure",
+            "Memory utilisation is approaching its safe operating range",
+        )
+    if "auth_failures" in active:
+        return (
+            "ERROR",
+            "authentication_failed",
+            "Injected authentication failure for the demo principal",
+        )
+    if "service_downtime" in active:
+        return (
+            "CRITICAL",
+            "service_unavailable",
+            "Injected service downtime: health checks report the service as unavailable",
+        )
+    if "network_degradation" in active:
+        return (
+            "ERROR",
+            "network_timeout",
+            "Injected network degradation for dependency-call testing",
+        )
+    if "disk_growth" in active:
+        return (
+            "WARNING",
+            "disk_capacity_warning",
+            "Disk capacity is nearly exhausted on the data partition",
+        )
+    if "worker_backlog" in active:
+        return "ERROR", "worker_backlog", "Injected backlog for downstream queue-pressure testing"
     return "INFO", "request_completed", "Request completed successfully"
 
 
@@ -127,7 +165,7 @@ class FailureSwitches:
             return sorted(self._until)
 
     def activate(self, scenario: str, duration_seconds: float) -> dict[str, Any]:
-        if scenario not in STAGE1_SCENARIOS:
+        if scenario not in SUPPORTED_SCENARIOS:
             raise ValueError(f"Unsupported scenario: {scenario}")
         if duration_seconds <= 0:
             raise ValueError("duration_seconds must be positive")
@@ -146,7 +184,7 @@ class FailureSwitches:
         }
 
     def deactivate(self, scenario: str) -> dict[str, Any]:
-        if scenario not in STAGE1_SCENARIOS:
+        if scenario not in SUPPORTED_SCENARIOS:
             raise ValueError(f"Unsupported scenario: {scenario}")
         with self._lock:
             self._until.pop(scenario, None)
@@ -244,17 +282,32 @@ class ServiceTelemetry:
         if "slow_database_queries" in active:
             duration = max(duration, last_duration, 1.5)
             last_db = max(last_db, duration)
+        memory = 95.0 if "memory_spike" in active else 45.0
+        disk = 96.0 if "disk_growth" in active else 50.0
+        network = 22_500.0 if "network_degradation" in active else 150_000.0
+        queue = 500.0 if "worker_backlog" in active else 0.0
+        up = 0.0 if "service_downtime" in active else 1.0
+        if "auth_failures" in active:
+            error_rate = max(error_rate, 28.0)
+        if "service_downtime" in active:
+            error_rate = max(error_rate, 85.0)
+            duration = max(duration, 3.5)
+        if "network_degradation" in active:
+            duration = max(duration, last_duration * 2.8, 1.0)
+        if "worker_backlog" in active:
+            duration = max(duration, last_duration * 2, 1.0)
+            connections = max(connections, 120.0)
         values = {
             "cpu": cpu,
-            "memory": 45.0,
-            "disk": 50.0,
-            "network": 150_000.0,
+            "memory": memory,
+            "disk": disk,
+            "network": network,
             "rps": max(rps, 0.0),
             "duration": max(duration, 0.01),
             "error_rate": error_rate,
             "connections": connections,
-            "queue": 0.0,
-            "up": 1.0,
+            "queue": queue,
+            "up": up,
             "db_query": max(last_db, 0.001),
         }
         labels = {"service": self.service, "environment": self.environment}

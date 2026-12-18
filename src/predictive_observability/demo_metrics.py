@@ -25,9 +25,7 @@ DB_QUERY = Gauge(
     "Database query duration for a checkout or gateway write",
     ["service", "environment"],
 )
-REQUESTS = Counter(
-    "demo_http_requests_total", "HTTP requests", ["service", "environment", "route"]
-)
+REQUESTS = Counter("demo_http_requests_total", "HTTP requests", ["service", "environment", "route"])
 ERRORS = Counter("demo_http_errors_total", "HTTP errors", ["service", "environment", "route"])
 LATENCY = Histogram(
     "demo_http_request_duration_seconds",

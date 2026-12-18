@@ -2,15 +2,17 @@
 
 ## Runtime flow
 
-1. `api-gateway` and `payment-service` are FastAPI applications backed by PostgreSQL. A load generator sends them a repeating checkout cycle. `auth-service`, `background-worker`, and `database` remain telemetry simulators. All five emit structured JSON logs and Prometheus metrics.
-2. Alloy tails the shared log files, parses timestamps, adds labels/structured metadata, retries Loki writes, and retains positions in a persistent volume. Original JSON lines remain intact.
-3. Prometheus scrapes the demo services every five seconds and the API/worker for self-observability.
-4. The independent ML worker retrieves bounded historical windows. SQLite is supported for offline development; Compose uses PostgreSQL.
-5. Drain3 extracts templates. One-minute log windows contain count, severity, template, rarity, entropy, and variation features. Robust median/MAD and Isolation Forest detectors produce separate evidence-backed events.
-6. Metric observations are deduplicated, aligned, aggregated, and short internal gaps interpolated. Seasonal naive, ETS, and ARIMA implementations expose a common fit/predict interface with prediction intervals. A requested model is promoted only if held-out chronological RMSE is no worse than seasonal naive.
-7. Actual observations are compared with prior forecasts (or a one-step backtest during warm-up). Residuals are persisted. Interval violations and robust residual scoring drive current anomalies; threshold crossings in future forecasts create a distinct predictive-warning category.
-8. Temporal, direct-dependency, and cross-signal relationships group anomalies. Incidents preserve every source event, probable-cause ranking, deterministic recommendations, and lifecycle history.
-9. FastAPI serves filtered/paginated results. Grafana uses Prometheus for operational ML metrics, Loki for raw logs, and PostgreSQL for historical forecast/incident tables.
+1. `api-gateway` and `payment-service` are FastAPI applications backed by PostgreSQL. A load generator sends a repeating checkout cycle to the gateway, which forwards requests to payment with request/trace IDs. Each service records its own writes in `gateway_requests` or `payment_checkouts`. `auth-service`, `background-worker`, and `database` remain telemetry simulators. All five emit structured JSON logs and Prometheus metrics.
+2. Gateway/payment support all ten failure scenarios. Database connection failures use a deliberately unreachable PostgreSQL connection, and slow-query scenarios execute `SELECT pg_sleep(...)` before the checkout write. The other compatibility scenarios publish explicit injected-failure telemetry and never silently modify production infrastructure.
+3. Bounded failure switches can be stopped through the intelligence API or each demo service. Stop requests also close the corresponding ground-truth run; expired switches clear automatically. `db_query_duration_seconds` is available to the metric forecasting pipeline alongside the original metric set.
+4. Alloy tails the shared log files, parses timestamps, adds labels/structured metadata, retries Loki writes, and retains positions in a persistent volume. Original JSON lines and route metadata remain intact.
+5. Prometheus scrapes the demo services every five seconds and the API/worker for self-observability.
+6. The independent ML worker retrieves bounded historical windows. SQLite is supported for offline development; Compose uses PostgreSQL.
+7. Drain3 extracts templates. One-minute log windows contain count, severity, template, rarity, entropy, and variation features. Robust median/MAD and Isolation Forest detectors produce separate evidence-backed events.
+8. Metric observations are deduplicated, aligned, aggregated, and short internal gaps interpolated. Seasonal naive, ETS, and ARIMA implementations expose a common fit/predict interface with prediction intervals. A requested model is promoted only if held-out chronological RMSE is no worse than seasonal naive.
+9. Actual observations are compared with prior forecasts (or a one-step backtest during warm-up). Residuals are persisted. Interval violations and robust residual scoring drive current anomalies; threshold crossings in future forecasts create a distinct predictive-warning category.
+10. Temporal, direct-dependency, and cross-signal relationships group anomalies. Incidents preserve every source event, probable-cause ranking, deterministic recommendations, and lifecycle history.
+11. FastAPI serves filtered/paginated results. Grafana uses Prometheus for operational ML metrics, Loki for raw logs, and PostgreSQL for historical forecast/incident tables.
 
 ## Separation and failure isolation
 

@@ -51,9 +51,10 @@ Forecast rows include generated/target timestamps, predicted value, bounds, hori
 POST /api/v1/simulations
 {"scenario_id":"SIM-03","service":"payment-service","duration_seconds":300}
 GET /api/v1/simulations
+DELETE /api/v1/simulations/active?scenario_id=SIM-03&service=payment-service
 ```
 
-The API calls the internal demo service and stores scenario ID/name, affected service, start/end, injected condition, expected metrics/logs, and a ground-truth incident label. This endpoint exists only for the local demonstration environment.
+The API calls the internal demo service and stores scenario ID/name, affected service, start/end, injected condition, expected metrics/logs, and a ground-truth incident label. Stop requests clear the demo failure switch and mark the latest matching running record as `stopped`; expired runs are reported as `completed`. All ten scenarios remain available on the PostgreSQL-backed gateway and payment service. These endpoints exist only for the local demonstration environment.
 
 ## Health and metrics
 

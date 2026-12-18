@@ -53,7 +53,7 @@ services:
       - ./deploy/loki.yaml:/etc/loki/loki.yaml:ro
       - loki_data:/loki
     ports:
-      - "127.0.0.1:3100:3100"
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
     restart: unless-stopped
 
   prometheus:
@@ -66,7 +66,7 @@ services:
       - ./deploy/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
       - prometheus_data:/prometheus
     ports:
-      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     restart: unless-stopped
 
   alloy:
@@ -97,7 +97,7 @@ services:
       - ./config/services.yaml:/app/config/services.yaml:ro
       - demo_logs:/var/log/demo
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:${GATEWAY_PORT:-8081}:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -184,7 +184,7 @@ services:
       dockerfile: deploy/Dockerfile
     command: ["python", "-m", "predictive_observability.api"]
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${INTELLIGENCE_API_PORT:-8000}:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -233,7 +233,7 @@ services:
       - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     depends_on:
       - prometheus
       - loki

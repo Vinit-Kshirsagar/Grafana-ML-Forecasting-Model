@@ -6,12 +6,8 @@ from predictive_observability.loadgen import surge_enabled, traffic_rate
 def test_traffic_cycle_repeats_and_surge_multiplies_it():
     cycle = 3600
     minimum, maximum = 0.4, 1.6
-    peak = traffic_rate(
-        cycle * 0.25, cycle_seconds=cycle, min_rps=minimum, max_rps=maximum
-    )
-    trough = traffic_rate(
-        cycle * 0.75, cycle_seconds=cycle, min_rps=minimum, max_rps=maximum
-    )
+    peak = traffic_rate(cycle * 0.25, cycle_seconds=cycle, min_rps=minimum, max_rps=maximum)
+    trough = traffic_rate(cycle * 0.75, cycle_seconds=cycle, min_rps=minimum, max_rps=maximum)
     assert peak == pytest.approx(maximum)
     assert trough == pytest.approx(minimum)
     assert traffic_rate(

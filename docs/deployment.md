@@ -18,6 +18,8 @@ python scripts/smoke_test.py
 
 Open Grafana at `http://localhost:3000`, using the configured admin credentials. API documentation is at `http://localhost:8000/docs`. Prometheus is at `http://localhost:9090`. Host ports bind to `127.0.0.1`; PostgreSQL and Alloy have no host port.
 
+The gateway is available at `http://localhost:8081`; try a real checkout with `curl -X POST http://localhost:8081/api/checkout -H 'Content-Type: application/json' -d '{"amount_cents":2500}'`. The gateway forwards it to payment, and each service records a row in its own PostgreSQL checkout table. For parallel test deployments, override `GRAFANA_PORT`, `INTELLIGENCE_API_PORT`, `GATEWAY_PORT`, `PROMETHEUS_PORT`, and `LOKI_PORT` rather than changing internal service URLs.
+
 Wait for at least six complete one-minute metric/log windows before expecting ML events. Forecasts and model records can be checked directly:
 
 ```bash
@@ -52,7 +54,9 @@ For a correlated demonstration, inject slow queries on `database`, then database
 
 ## Configuration
 
-`config/services.yaml` controls topology, criticality, PromQL, model per metric, aggregation/history/horizon, confidence, thresholds, contamination, retraining, correlation window, and scenarios. `.env` controls credentials, URLs, directories, log level, and worker interval. Do not commit `.env`.
+`config/services.yaml` controls topology, criticality, PromQL, model per metric, aggregation/history/horizon, confidence, thresholds, contamination, retraining, correlation window, and scenarios. `.env` controls credentials, URLs, directories, log level, worker interval, and checkout load/failure settings. Do not commit `.env`.
+
+Stop an active failure and close its ground-truth run with `curl -X DELETE 'http://localhost:8000/api/v1/simulations/active?scenario_id=SIM-03&service=payment-service'`. Gateway/payment accept all ten scenarios; real PostgreSQL connection failures and `pg_sleep` slow queries are used for SIM-03/SIM-05, while other switches publish explicit injected-failure telemetry.
 
 The worker needs enough observations for the selected model. ARIMA is available but is not the default for local resource reasons. Any fit/promotion failure falls back to seasonal naive where possible and is visible in worker logs/model evaluation.
 

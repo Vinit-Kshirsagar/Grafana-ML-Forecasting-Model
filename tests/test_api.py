@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import httpx
+import pytest
 from conftest import make_event
 from fastapi.testclient import TestClient
 
@@ -90,9 +91,7 @@ def test_simulation_stop_closes_ground_truth(tmp_path, monkeypatch):
 
     def fake_delete(url, timeout):
         request = httpx.Request("DELETE", url)
-        return httpx.Response(
-            200, json={"scenario": "cpu_spike", "active": False}, request=request
-        )
+        return httpx.Response(200, json={"scenario": "cpu_spike", "active": False}, request=request)
 
     monkeypatch.setattr(httpx, "post", fake_post)
     monkeypatch.setattr(httpx, "delete", fake_delete)
@@ -111,3 +110,20 @@ def test_simulation_stop_closes_ground_truth(tmp_path, monkeypatch):
         assert stopped.json()["demonstration_service"]["active"] is False
         runs = test_client.get("/api/v1/simulations").json()["items"]
         assert runs[0]["status"] == "stopped"
+
+
+@pytest.mark.parametrize("scenario_id", sorted(CONFIG.scenarios))
+@pytest.mark.parametrize("service", ["api-gateway", "payment-service"])
+def test_upgraded_services_accept_every_scenario(tmp_path, monkeypatch, scenario_id, service):
+    def fake_post(url, json, timeout):
+        request = httpx.Request("POST", url)
+        return httpx.Response(200, json={"active": True}, request=request)
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    with client(tmp_path) as test_client:
+        response = test_client.post(
+            "/api/v1/simulations",
+            json={"scenario_id": scenario_id, "service": service, "duration_seconds": 60},
+        )
+        assert response.status_code == 201
+        assert response.json()["simulation"]["ground_truth_label"]

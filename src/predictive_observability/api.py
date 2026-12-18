@@ -216,9 +216,7 @@ def create_app(
                 502, f"Demonstration service rejected simulation stop: {exc}"
             ) from None
         stopped = repo(request).stop_simulation(scenario_id, service)
-        return jsonable_encoder(
-            {"simulation": stopped, "demonstration_service": response.json()}
-        )
+        return jsonable_encoder({"simulation": stopped, "demonstration_service": response.json()})
 
     @app.get("/api/v1/simulations")
     def simulations(

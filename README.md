@@ -32,7 +32,8 @@ Think of this project as a **smart control room for your applications**. It lear
 - **Incident correlation:** Temporal, service-dependency, and cross-signal grouping.
 - **Incident management:** Evidence, probable-cause ranking, recommendations, and lifecycle history.
 - **Grafana visualisation:** Five pre-provisioned operational dashboards.
-- **Failure simulation:** Ten controlled scenarios with ground-truth records.
+- **Real checkout demo:** PostgreSQL-backed gateway/payment services, cyclic load, and request/trace propagation.
+- **Failure simulation:** Ten controlled scenarios with ground-truth records and stop/recovery controls.
 - **Reproducible research:** Offline tests, synthetic experiments, and TraceBench evaluation.
 
 ## Architecture
@@ -54,6 +55,8 @@ flowchart LR
 ```
 
 The ML worker is independent of telemetry collection and API request handling. One detector or backend failure does not stop unrelated processing.
+
+The gateway and payment service handle real checkout requests backed by PostgreSQL. A cyclic load generator drives the gateway, which propagates request/trace IDs to payment. Both services record their checkout writes in separate PostgreSQL tables. The other three services remain telemetry simulators.
 
 ## Quick start
 
@@ -153,6 +156,7 @@ Anomaly scores and probable-cause confidence are **heuristics, not calibrated pr
 | GET | `/api/v1/forecasts` | Forecast values and prediction intervals |
 | GET | `/api/v1/models` | Model versions, configuration, and validation |
 | GET/POST | `/api/v1/simulations` | List or create ground-truth failure runs |
+| DELETE | `/api/v1/simulations/active` | Stop an active scenario and close its ground-truth run |
 | GET | `/metrics` | Prometheus-compatible API metrics |
 
 Incident lifecycle: `open → investigating → resolved → closed`.
@@ -222,7 +226,8 @@ The approximately **5 GB local dataset is intentionally excluded from Git**. See
 ## Configuration and operations
 
 - `config/services.yaml`: topology, criticality, PromQL, model selection, thresholds, history, horizon, retraining, and correlation.
-- `.env`: credentials, backend URLs, directories, worker interval, and logging.
+- `.env`: credentials, backend URLs, directories, worker interval, logging, and checkout load settings.
+- `GRAFANA_PORT`, `INTELLIGENCE_API_PORT`, `GATEWAY_PORT`, `PROMETHEUS_PORT`, and `LOKI_PORT` optionally override host ports for parallel test deployments; internal container networking and default ports are unchanged.
 - Persistent Docker volumes retain telemetry, incidents, model artifacts, and worker state.
 
 ```bash
