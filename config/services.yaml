@@ -63,6 +63,12 @@ metrics:
     unit: connections
     direction: high
     model: seasonal_naive
+  db_query_duration_seconds:
+    query: 'demo_db_query_duration_seconds{service="$service"}'
+    unit: seconds
+    direction: high
+    degradation_threshold: 1.5
+    model: seasonal_naive
 
 services:
   api-gateway:

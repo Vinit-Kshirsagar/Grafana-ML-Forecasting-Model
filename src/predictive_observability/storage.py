@@ -725,6 +725,37 @@ class IntelligenceRepository:
             session.commit()
         return values
 
+    def stop_simulation(self, scenario_id: str, service: str) -> dict[str, Any] | None:
+        now = utc_now()
+        with self.database.session() as session:
+            record = session.scalar(
+                select(SimulationRecord)
+                .where(
+                    SimulationRecord.scenario_id == scenario_id,
+                    SimulationRecord.service == service,
+                    SimulationRecord.status == "running",
+                )
+                .order_by(desc(SimulationRecord.started_at))
+            )
+            if record is None:
+                return None
+            record.ended_at = now
+            record.status = "stopped"
+            session.commit()
+            return {
+                "simulation_id": record.simulation_id,
+                "scenario_id": record.scenario_id,
+                "scenario_name": record.scenario_name,
+                "service": record.service,
+                "started_at": ensure_utc(record.started_at),
+                "ended_at": ensure_utc(record.ended_at),
+                "injected_condition": record.injected_condition,
+                "expected_metrics": record.expected_metrics,
+                "expected_logs": record.expected_logs,
+                "ground_truth_label": record.ground_truth_label,
+                "status": record.status,
+            }
+
     def list_simulations(self, limit: int = 100) -> list[dict[str, Any]]:
         with self.database.session() as session:
             records = session.scalars(
@@ -742,7 +773,13 @@ class IntelligenceRepository:
                 "expected_metrics": item.expected_metrics,
                 "expected_logs": item.expected_logs,
                 "ground_truth_label": item.ground_truth_label,
-                "status": "completed" if ensure_utc(item.ended_at) <= utc_now() else item.status,
+                "status": (
+                    "stopped"
+                    if item.status == "stopped"
+                    else "completed"
+                    if ensure_utc(item.ended_at) <= utc_now()
+                    else item.status
+                ),
             }
             for item in records
         ]

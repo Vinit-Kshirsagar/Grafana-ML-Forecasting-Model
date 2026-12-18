@@ -18,6 +18,7 @@ def test_structured_log_normalisation_preserves_raw_and_optional_fields():
             "event": "database_connection_failed",
             "message": "Database unavailable",
             "trace_id": "trace-1",
+            "route": "/checkout",
         }
     )
     record = normalise_log(raw, labels={"environment": "local"})
@@ -25,6 +26,7 @@ def test_structured_log_normalisation_preserves_raw_and_optional_fields():
     assert record.event == "database_connection_failed"
     assert record.trace_id == "trace-1"
     assert record.request_id is None
+    assert record.route == "/checkout"
     assert record.raw_message == raw
     assert record.timestamp.tzinfo == UTC
 

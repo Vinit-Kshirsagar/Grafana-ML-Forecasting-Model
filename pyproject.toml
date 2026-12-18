@@ -38,6 +38,9 @@ dev = [
 observability-api = "predictive_observability.api:run"
 observability-worker = "predictive_observability.worker:main"
 observability-simulator = "predictive_observability.simulator:main"
+observability-gateway = "predictive_observability.gateway:main"
+observability-payment = "predictive_observability.payment:main"
+observability-loadgen = "predictive_observability.loadgen:main"
 observability-evaluate = "predictive_observability.evaluation:main"
 
 [tool.setuptools.packages.find]

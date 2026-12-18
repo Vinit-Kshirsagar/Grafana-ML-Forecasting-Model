@@ -81,14 +81,35 @@ services:
     restart: unless-stopped
 
   api-gateway:
-    <<: *demo-service
+    <<: *python-service
+    command: ["python", "-m", "predictive_observability.gateway"]
     environment:
       <<: *python-environment
       SERVICE_NAME: api-gateway
       SERVICE_TYPE: api
+      ENVIRONMENT: local
+      PAYMENT_URL: http://payment-service:8080
       LOG_FILE: /var/log/demo/api-gateway.log
+      PORT: "8080"
+      SLOW_QUERY_SECONDS: ${SLOW_QUERY_SECONDS:-2}
+      CPU_BURN: ${CPU_BURN:-1}
+    volumes:
+      - ./config/services.yaml:/app/config/services.yaml:ro
+      - demo_logs:/var/log/demo
     ports:
       - "127.0.0.1:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
 
   auth-service:
     <<: *demo-service
@@ -99,12 +120,46 @@ services:
       LOG_FILE: /var/log/demo/auth-service.log
 
   payment-service:
-    <<: *demo-service
+    <<: *python-service
+    command: ["python", "-m", "predictive_observability.payment"]
     environment:
       <<: *python-environment
       SERVICE_NAME: payment-service
       SERVICE_TYPE: api
+      ENVIRONMENT: local
       LOG_FILE: /var/log/demo/payment-service.log
+      PORT: "8080"
+      SLOW_QUERY_SECONDS: ${SLOW_QUERY_SECONDS:-2}
+      CPU_BURN: ${CPU_BURN:-1}
+    volumes:
+      - ./config/services.yaml:/app/config/services.yaml:ro
+      - demo_logs:/var/log/demo
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  load-generator:
+    <<: *python-service
+    command: ["python", "-m", "predictive_observability.loadgen"]
+    environment:
+      <<: *python-environment
+      GATEWAY_URL: http://api-gateway:8080
+      PAYMENT_URL: http://payment-service:8080
+      TRAFFIC_CYCLE_SECONDS: ${TRAFFIC_CYCLE_SECONDS:-3600}
+      TRAFFIC_MIN_RPS: ${TRAFFIC_MIN_RPS:-0.4}
+      TRAFFIC_MAX_RPS: ${TRAFFIC_MAX_RPS:-1.6}
+      TRAFFIC_SURGE_MULTIPLIER: ${TRAFFIC_SURGE_MULTIPLIER:-5}
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
 
   background-worker:
     <<: *demo-service

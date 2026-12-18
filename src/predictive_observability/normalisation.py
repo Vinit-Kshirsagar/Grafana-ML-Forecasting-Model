@@ -66,6 +66,7 @@ def normalise_log(
     level_value = str(payload.get("level") or labels.get("level") or "INFO").upper()
     service = str(payload.get("service") or labels.get("service") or "unknown")
     event_timestamp = payload.get("timestamp") or payload.get("time") or timestamp
+    raw_route = payload.get("route") or labels.get("route")
     record = LogRecord(
         timestamp=parse_timestamp(event_timestamp),
         service=service,
@@ -74,6 +75,7 @@ def normalise_log(
         event=payload.get("event") or payload.get("event_type"),
         trace_id=payload.get("trace_id"),
         request_id=payload.get("request_id"),
+        route=str(raw_route) if raw_route else None,
         raw_message=raw_message,
         labels={str(key): str(value) for key, value in labels.items()},
     )
