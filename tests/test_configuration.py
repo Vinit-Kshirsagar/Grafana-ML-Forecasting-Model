@@ -15,6 +15,10 @@ def test_service_configuration_and_scenarios_are_complete():
         config.metrics["cpu_usage_percent"].query_for("database")
         == 'demo_cpu_usage_percent{service="database"}'
     )
+    assert (
+        config.metrics["db_query_duration_seconds"].query_for("payment-service")
+        == 'demo_db_query_duration_seconds{service="payment-service"}'
+    )
 
 
 def test_provisioning_and_dashboards_are_valid():

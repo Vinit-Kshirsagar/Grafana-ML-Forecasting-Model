@@ -12,8 +12,25 @@ from uuid import uuid4
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
+
+from predictive_observability.demo_metrics import (
+    CONNECTIONS,
+    CPU,
+    DB_QUERY,
+    DISK,
+    DURATION,
+    ERROR_RATE,
+    ERRORS,
+    LATENCY,
+    MEMORY,
+    NETWORK,
+    QUEUE,
+    REQUESTS,
+    RPS,
+    UP,
+)
 
 SCENARIOS = {
     "cpu_spike",
@@ -27,43 +44,6 @@ SCENARIOS = {
     "disk_growth",
     "worker_backlog",
 }
-
-CPU = Gauge("demo_cpu_usage_percent", "Simulated CPU utilisation", ["service", "environment"])
-MEMORY = Gauge(
-    "demo_memory_usage_percent", "Simulated memory utilisation", ["service", "environment"]
-)
-DISK = Gauge("demo_disk_usage_percent", "Simulated disk utilisation", ["service", "environment"])
-NETWORK = Gauge(
-    "demo_network_throughput_bytes_per_second",
-    "Simulated network throughput",
-    ["service", "environment"],
-)
-RPS = Gauge("demo_http_requests_per_second", "Simulated request rate", ["service", "environment"])
-DURATION = Gauge(
-    "demo_http_response_duration_seconds",
-    "Simulated mean response duration",
-    ["service", "environment"],
-)
-ERROR_RATE = Gauge(
-    "demo_http_error_rate_percent", "Simulated HTTP error rate", ["service", "environment"]
-)
-CONNECTIONS = Gauge(
-    "demo_active_connections", "Simulated active connections", ["service", "environment"]
-)
-QUEUE = Gauge("demo_worker_queue_depth", "Simulated worker queue depth", ["service", "environment"])
-UP = Gauge("demo_service_up", "Simulated service availability", ["service", "environment"])
-REQUESTS = Counter(
-    "demo_http_requests_total", "Simulated HTTP requests", ["service", "environment", "route"]
-)
-ERRORS = Counter(
-    "demo_http_errors_total", "Simulated HTTP errors", ["service", "environment", "route"]
-)
-LATENCY = Histogram(
-    "demo_http_request_duration_seconds",
-    "Simulated HTTP response duration",
-    ["service", "environment"],
-    buckets=(0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5),
-)
 
 
 class SimulationControl(BaseModel):
@@ -109,6 +89,13 @@ class TelemetryState:
             self.scenarios = {name: end for name, end in self.scenarios.items() if end > now}
             return list(self.scenarios)
 
+    def deactivate(self, scenario: str) -> dict[str, Any]:
+        if scenario not in SCENARIOS:
+            raise ValueError(f"Unsupported scenario: {scenario}")
+        with self.lock:
+            self.scenarios.pop(scenario, None)
+        return {"scenario": scenario, "service": self.service, "active": False}
+
     def _labels(self) -> dict[str, str]:
         return {"service": self.service, "environment": self.environment}
 
@@ -123,6 +110,7 @@ class TelemetryState:
             "message": message,
             "trace_id": uuid4().hex,
             "request_id": uuid4().hex[:16],
+            "route": "/demo",
         }
         line = json.dumps(record, separators=(",", ":"))
         with self.log_file.open("a", encoding="utf-8") as handle:
@@ -240,6 +228,11 @@ class TelemetryState:
         CONNECTIONS.labels(**labels).set(values["connections"])
         QUEUE.labels(**labels).set(values["queue"])
         UP.labels(**labels).set(values["up"])
+        DB_QUERY.labels(**labels).set(
+            values["duration"]
+            if "slow_database_queries" in scenarios
+            else max(0.001, values["duration"] * 0.5)
+        )
         request_count = max(1, round(values["rps"] * 2))
         REQUESTS.labels(**labels, route="/demo").inc(request_count)
         ERRORS.labels(**labels, route="/demo").inc(request_count * values["error_rate"] / 100)
@@ -298,6 +291,13 @@ def create_simulator_app(state: TelemetryState | None = None) -> FastAPI:
     def simulate(scenario: str, control: SimulationControl) -> dict[str, Any]:
         try:
             return state.activate(scenario, control.duration_seconds)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    @app.delete("/simulate/{scenario}")
+    def stop_simulation(scenario: str) -> dict[str, Any]:
+        try:
+            return state.deactivate(scenario)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from None
 

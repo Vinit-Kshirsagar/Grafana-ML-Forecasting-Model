@@ -14,9 +14,12 @@ def test_simulator_generates_structured_logs_and_failure_effects(tmp_path):
     second = json.loads(lines[1])
     assert first["service"] == "payment-service"
     assert first["event"] == "request_completed"
+    assert first["route"] == "/demo"
     assert second["event"] == "database_connection_failed"
     assert second["level"] == "ERROR"
     assert second["trace_id"]
+    state.deactivate("database_connection_failures")
+    assert state.active_scenarios() == []
 
 
 def test_all_failure_scenarios_are_bounded(tmp_path):
