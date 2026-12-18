@@ -81,3 +81,33 @@ def test_simulation_endpoint_records_ground_truth(tmp_path, monkeypatch):
         runs = test_client.get("/api/v1/simulations").json()["items"]
         assert runs[0]["expected_logs"] == ["database_connection_failed"]
         assert runs[0]["expected_metrics"]
+
+
+def test_simulation_stop_closes_ground_truth(tmp_path, monkeypatch):
+    def fake_post(url, json, timeout):
+        request = httpx.Request("POST", url)
+        return httpx.Response(200, json={"scenario": "cpu_spike", "active": True}, request=request)
+
+    def fake_delete(url, timeout):
+        request = httpx.Request("DELETE", url)
+        return httpx.Response(
+            200, json={"scenario": "cpu_spike", "active": False}, request=request
+        )
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(httpx, "delete", fake_delete)
+    with client(tmp_path) as test_client:
+        created = test_client.post(
+            "/api/v1/simulations",
+            json={"scenario_id": "SIM-01", "service": "api-gateway", "duration_seconds": 60},
+        )
+        assert created.status_code == 201
+        stopped = test_client.delete(
+            "/api/v1/simulations/active",
+            params={"scenario_id": "SIM-01", "service": "api-gateway"},
+        )
+        assert stopped.status_code == 200
+        assert stopped.json()["simulation"]["status"] == "stopped"
+        assert stopped.json()["demonstration_service"]["active"] is False
+        runs = test_client.get("/api/v1/simulations").json()["items"]
+        assert runs[0]["status"] == "stopped"

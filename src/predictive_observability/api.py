@@ -197,6 +197,29 @@ def create_app(
         )
         return jsonable_encoder({"simulation": result, "demonstration_service": response.json()})
 
+    @app.delete("/api/v1/simulations/active")
+    def stop_simulation(request: Request, scenario_id: str, service: str) -> dict[str, Any]:
+        configuration = request.app.state.config
+        scenario = configuration.scenarios.get(scenario_id)
+        target = configuration.services.get(service)
+        if not scenario:
+            raise HTTPException(400, "Unknown scenario")
+        if not target:
+            raise HTTPException(400, "Unknown service")
+        if not target.demo_url:
+            raise HTTPException(409, "Service does not support failure simulation")
+        try:
+            response = httpx.delete(f"{target.demo_url}/simulate/{scenario.name}", timeout=10)
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise HTTPException(
+                502, f"Demonstration service rejected simulation stop: {exc}"
+            ) from None
+        stopped = repo(request).stop_simulation(scenario_id, service)
+        return jsonable_encoder(
+            {"simulation": stopped, "demonstration_service": response.json()}
+        )
+
     @app.get("/api/v1/simulations")
     def simulations(
         request: Request, limit: int = Query(default=100, ge=1, le=1000)
