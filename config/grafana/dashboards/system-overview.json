@@ -317,7 +317,7 @@
     },
     {
       "id": 10,
-      "title": "Response duration",
+      "title": "Mean request duration (1m)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -335,7 +335,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "demo_http_response_duration_seconds{service=~'$service'}",
+          "expr": "sum by (service) (rate(demo_http_request_duration_seconds_sum{service=~\"$service\"}[1m])) / (sum by (service) (rate(demo_http_request_duration_seconds_count{service=~\"$service\"}[1m])) > 0)",
           "refId": "A",
           "legendFormat": "{{service}}"
         }

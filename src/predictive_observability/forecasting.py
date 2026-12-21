@@ -1,10 +1,14 @@
 import hashlib
+import json
+import logging
 import math
 import os
+import pickle
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import NormalDist
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 import joblib
@@ -13,6 +17,7 @@ import pandas as pd
 from statsmodels.tsa.arima.model import ARIMA
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
+from predictive_observability.config import DEFAULT_ARIMA_ORDERS, ARIMAOrder
 from predictive_observability.domain import (
     ForecastPoint,
     MetricPoint,
@@ -21,37 +26,66 @@ from predictive_observability.domain import (
     utc_now,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class InsufficientDataError(ValueError):
     pass
 
 
 def preprocess_metric_points(
-    points: list[MetricPoint], interval_seconds: int = 60, aggregation: str = "mean"
+    points: list[MetricPoint],
+    interval_seconds: int = 60,
+    aggregation: str = "mean",
+    *,
+    start: datetime | None = None,
+    end: datetime | None = None,
 ) -> pd.DataFrame:
-    """Deduplicate, order and align observations, interpolating at most three internal gaps."""
-    if not points:
-        return pd.DataFrame(columns=["timestamp", "value", "imputed"])
-    frame = pd.DataFrame(
+    """Aggregate on a UTC grid and fill only complete internal gaps of up to three buckets."""
+    if (start is None) != (end is None):
+        raise ValueError("Metric preprocessing requires both start and end bounds")
+
+    frequency = f"{interval_seconds}s"
+    timestamps = pd.DatetimeIndex([point.timestamp for point in points], tz="UTC")
+    samples = pd.Series([point.value for point in points], index=timestamps, dtype=float)
+    if aggregation == "last":
+        samples = samples.sort_index(kind="stable")
+    buckets = samples.groupby(samples.index.floor(frequency))
+    percentiles = {"p50": 0.50, "p90": 0.90, "p95": 0.95, "p99": 0.99}
+    if aggregation in percentiles:
+        values = buckets.quantile(percentiles[aggregation])
+    else:
+        values = buckets.agg(aggregation)
+    values = values.where(np.isfinite(values))
+    if start is not None and end is not None:
+        first = pd.Timestamp(ensure_utc(start))
+        stop = pd.Timestamp(ensure_utc(end))
+        if stop < first or first != first.floor(frequency) or stop != stop.floor(frequency):
+            raise ValueError("Metric preprocessing requires ordered, bucket-aligned bounds")
+        bucket_count = (stop - first).to_pytimedelta() // timedelta(seconds=interval_seconds)
+        complete_index = pd.date_range(first, periods=bucket_count, freq=frequency)
+    elif values.empty:
+        complete_index = timestamps
+    else:
+        complete_index = pd.date_range(values.index.min(), values.index.max(), freq=frequency)
+    values = values.reindex(complete_index)
+
+    missing = values.isna()
+    # Each run starts at an observed bucket and includes the missing buckets that follow it.
+    runs = (~missing).cumsum()
+    short_gaps = missing & missing.groupby(runs).transform("sum").le(3)
+    if short_gaps.any():
+        interpolated = values.interpolate(limit_area="inside")
+        finite_runs = np.isfinite(interpolated).groupby(runs).transform("all")
+        values = values.mask(short_gaps & finite_runs, interpolated)
+
+    return pd.DataFrame(
         {
-            "timestamp": [pd.Timestamp(ensure_utc(point.timestamp)) for point in points],
-            "value": [point.value for point in points],
+            "timestamp": complete_index,
+            "value": values.to_numpy(),
+            "imputed": (missing & values.notna()).to_numpy(),
         }
     )
-    frame["timestamp"] = frame["timestamp"].dt.floor(f"{interval_seconds}s")
-    frame = (
-        frame.groupby("timestamp", as_index=True)["value"].agg(aggregation).sort_index().to_frame()
-    )
-    complete_index = pd.date_range(
-        frame.index.min(), frame.index.max(), freq=f"{interval_seconds}s", tz="UTC"
-    )
-    frame = frame.reindex(complete_index)
-    frame["imputed"] = frame["value"].isna()
-    frame["value"] = frame["value"].interpolate(limit=3, limit_area="inside")
-    frame = frame.dropna(subset=["value"])
-    frame["imputed"] = frame["imputed"].fillna(False).astype(bool)
-    frame.index.name = "timestamp"
-    return frame.reset_index()[["timestamp", "value", "imputed"]]
 
 
 class BaseForecaster(ABC):
@@ -160,8 +194,8 @@ class ARIMAForecaster(BaseForecaster):
         model = ARIMA(
             self.values,
             order=self.order,
-            enforce_stationarity=False,
-            enforce_invertibility=False,
+            enforce_stationarity=True,
+            enforce_invertibility=True,
         )
         self.fitted_model = model.fit()
         fitted = np.asarray(self.fitted_model.fittedvalues)
@@ -186,14 +220,18 @@ class ARIMAForecaster(BaseForecaster):
 
 
 def create_forecaster(
-    algorithm: str, *, seasonal_period: int = 60, confidence: float = 0.95
+    algorithm: str,
+    *,
+    seasonal_period: int = 60,
+    confidence: float = 0.95,
+    arima_order: ARIMAOrder = (1, 1, 1),
 ) -> BaseForecaster:
     if algorithm == "seasonal_naive":
         return SeasonalNaiveForecaster(seasonal_period, confidence)
     if algorithm == "ets":
         return ETSForecaster(confidence)
     if algorithm == "arima":
-        return ARIMAForecaster(confidence=confidence)
+        return ARIMAForecaster(order=arima_order, confidence=confidence)
     raise ValueError(f"Unsupported forecaster: {algorithm}")
 
 
@@ -225,6 +263,19 @@ def regression_metrics(
     return result
 
 
+def finite_forecast(
+    model: BaseForecaster, horizon: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    predicted, lower, upper = model.predict(horizon)
+    if not (
+        all(values.shape == (horizon,) and np.isfinite(values).all()
+            for values in (predicted, lower, upper))
+        and (lower <= upper).all()
+    ):
+        raise ValueError("Forecast returned invalid values or prediction intervals")
+    return predicted, lower, upper
+
+
 def make_forecast_points(
     model: BaseForecaster,
     service: str,
@@ -233,8 +284,10 @@ def make_forecast_points(
     last_timestamp: datetime,
     horizon: int,
     interval_seconds: int,
+    *,
+    lead_steps: int = 0,
 ) -> list[ForecastPoint]:
-    predicted, lower, upper = model.predict(horizon)
+    predicted, lower, upper = finite_forecast(model, horizon + lead_steps)
     generated_at = utc_now()
     points = []
     for index in range(horizon):
@@ -245,9 +298,9 @@ def make_forecast_points(
                 generated_at=generated_at,
                 service=service,
                 metric=metric,
-                predicted=float(predicted[index]),
-                lower_bound=float(lower[index]),
-                upper_bound=float(upper[index]),
+                predicted=float(predicted[index + lead_steps]),
+                lower_bound=float(lower[index + lead_steps]),
+                upper_bound=float(upper[index + lead_steps]),
                 horizon_minutes=max(1, math.ceil(horizon * interval_seconds / 60)),
                 model_name=model.name,
                 model_version=version,
@@ -275,29 +328,68 @@ class ModelManager:
         seasonal_period: int,
         confidence: float,
         validation_horizon: int,
+        min_selection_samples: int = 30,
+        arima_orders: tuple[ARIMAOrder, ...] = DEFAULT_ARIMA_ORDERS,
+        observed: np.ndarray | None = None,
     ) -> tuple[BaseForecaster, ModelInfo]:
+        if len(values) != len(timestamps) or len(values) < 3 or not np.isfinite(values).all():
+            raise InsufficientDataError("Forecast training requires aligned, finite observations")
         key = f"forecast:{service}:{metric}"
-        previous: ModelInfo | None = self.repository.get_model(key)
         now = utc_now()
-        selected_at = now
-        if previous and previous.configuration.get("selected_at"):
-            selected_at = datetime.fromisoformat(previous.configuration["selected_at"])
-        selection_due = previous is None or now - selected_at >= self.retraining_interval
-        algorithm = previous.algorithm if previous and not selection_due else requested_algorithm
-        evaluation: dict[str, Any] = previous.evaluation if previous else {}
+        settings = {
+            "requested_algorithm": requested_algorithm,
+            "seasonal_period": seasonal_period,
+            "prediction_confidence": confidence,
+            "validation_horizon": validation_horizon,
+            "min_selection_samples": min_selection_samples,
+            "arima_orders": (
+                [list(order) for order in arima_orders] if requested_algorithm == "arima" else []
+            ),
+        }
+        previous: ModelInfo | None = self.repository.get_model(key)
+        compatible = (
+            previous if previous and previous.configuration.get("selection") == settings else None
+        )
+        selected_at = compatible.configuration.get("selected_at") if compatible else None
+        # The holdout and its training prefix must come from a contiguous observed segment.
+        imputed = np.flatnonzero(~observed) if observed is not None else []
+        selection_start = imputed[-1] + 1 if len(imputed) else 0
+        selection_values = values[selection_start:]
+        selection_due = len(selection_values) >= min_selection_samples and (
+            selected_at is None or now - ensure_utc(datetime.fromisoformat(selected_at))
+            >= self.retraining_interval
+        )
+        algorithm = compatible.algorithm if compatible else "seasonal_naive"
+        order = (
+            tuple(compatible.configuration["arima_order"])
+            if compatible and algorithm == "arima" else None
+        )
+        evaluation: dict[str, Any] = compatible.evaluation if compatible else {}
 
         if selection_due:
-            validation_size = max(2, min(validation_horizon, len(values) // 4))
-            train_values = values[:-validation_size]
-            validation_values = values[-validation_size:]
-            train_timestamps = timestamps[:-validation_size]
+            validation_size = max(2, min(validation_horizon, len(selection_values) // 4))
+            train_values = selection_values[:-validation_size]
+            validation_values = selection_values[-validation_size:]
+            train_timestamps = timestamps[selection_start:-validation_size]
             candidates: dict[str, dict[str, Any]] = {}
-            for candidate_name in dict.fromkeys([requested_algorithm, "seasonal_naive"]):
+            choices: dict[str, tuple[str, ARIMAOrder | None]] = {
+                "seasonal_naive": ("seasonal_naive", None),
+            }
+            if requested_algorithm in {"ets", "arima"}:
+                choices["ets"] = ("ets", None)
+            if requested_algorithm == "arima":
+                choices.update({f"arima{option}": ("arima", option) for option in arima_orders})
+            for candidate_name, (family, candidate_order) in choices.items():
                 try:
-                    candidate = create_forecaster(
-                        candidate_name, seasonal_period=seasonal_period, confidence=confidence
-                    ).fit(train_values, train_timestamps)
-                    predicted, lower, upper = candidate.predict(validation_size)
+                    if candidate_order is not None and len(train_values) < max(
+                        12, 3 * (sum(candidate_order) + 1)
+                    ):
+                        raise InsufficientDataError("Too few training rows for this ARIMA order")
+                    candidate = self._fit(
+                        family, candidate_order, train_values, train_timestamps,
+                        seasonal_period, confidence,
+                    )
+                    predicted, lower, upper = finite_forecast(candidate, validation_size)
                     candidates[candidate_name] = regression_metrics(
                         validation_values, predicted, lower, upper
                     )
@@ -306,43 +398,88 @@ class ModelManager:
 
             def candidate_rmse(name: str) -> float:
                 value = candidates[name].get("rmse")
-                return float(value) if isinstance(value, (int, float)) else math.inf
+                if isinstance(value, (int, float)) and math.isfinite(value):
+                    return float(value)
+                return math.inf
 
-            baseline_rmse = candidate_rmse("seasonal_naive")
-            requested_rmse = candidate_rmse(requested_algorithm)
-            algorithm = requested_algorithm if requested_rmse <= baseline_rmse else "seasonal_naive"
-            if not math.isfinite(candidate_rmse(algorithm)):
+            ranked = sorted(choices, key=candidate_rmse)
+            winner = ranked[0]
+            if not math.isfinite(candidate_rmse(winner)):
                 raise InsufficientDataError(
                     f"No forecasting candidate could be trained for {service}/{metric}"
                 )
+            algorithm, order = choices[winner]
+            selected_at = now.isoformat()
             evaluation = {
                 "split": "chronological train/validation; no shuffling",
+                "training_observations": len(train_values),
                 "validation_observations": validation_size,
                 "candidates": candidates,
-                "promotion_rule": (
-                    "requested model promoted only when validation RMSE <= seasonal naive RMSE"
-                ),
+                "promotion_rule": "lowest holdout RMSE; ties prefer Seasonal Naive, then ETS",
+                "selected_candidate": winner,
             }
 
-        model = create_forecaster(
-            algorithm, seasonal_period=seasonal_period, confidence=confidence
-        ).fit(values, timestamps)
-        training_digest = hashlib.sha256(
-            np.ascontiguousarray(values, dtype=float).tobytes()
-        ).hexdigest()[:12]
-        version = f"{algorithm}-{timestamps[-1].strftime('%Y%m%dT%H%M%SZ')}-{training_digest}"
+        training_digest = hashlib.sha256(np.ascontiguousarray(values, dtype=float).tobytes())
+        training_digest.update(
+            np.asarray([ensure_utc(value).timestamp() for value in timestamps]).tobytes()
+        )
+
+        def model_version() -> str:
+            digest = training_digest.copy()
+            digest.update(json.dumps([settings, algorithm, order], sort_keys=True).encode())
+            origin = ensure_utc(timestamps[-1]).strftime("%Y%m%dT%H%M%SZ")
+            return f"{algorithm}-{origin}-{digest.hexdigest()[:12]}"
+
+        version = model_version()
         artifact = self.model_dir / "forecasts" / service / metric / f"{version}.joblib"
+        if compatible and compatible.version == version:
+            try:
+                with artifact.open("rb") as stream:
+                    checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+                    if checksum != compatible.configuration.get("artifact_sha256"):
+                        raise ValueError("Forecast artifact checksum mismatch")
+                    stream.seek(0)
+                    model = joblib.load(stream)
+                if not isinstance(model, BaseForecaster) or model.name != algorithm:
+                    raise ValueError("Persisted forecast model has an unexpected type")
+                if selection_due:
+                    compatible.configuration["selected_at"] = selected_at
+                    compatible.evaluation = evaluation
+                    self.repository.upsert_model(compatible)
+                return model, compatible
+            except (OSError, ValueError, EOFError, ImportError, AttributeError, pickle.PickleError):
+                logger.warning("Refitting unavailable forecast artifact %s", artifact)
+
+        try:
+            model = self._fit(algorithm, order, values, timestamps, seasonal_period, confidence)
+            finite_forecast(model, validation_horizon)
+        except Exception:
+            if algorithm == "seasonal_naive":
+                raise
+            logger.warning("Forecast refit failed for %s/%s; using Seasonal Naive", service, metric,
+                           exc_info=True)
+            # Keep candidate scores in the registry even when the full-window refit fails.
+            evaluation = {**evaluation, "full_fit_fallback_from": algorithm}
+            algorithm, order = "seasonal_naive", None
+            version = model_version()
+            artifact = artifact.with_name(f"{version}.joblib")
+            model = self._fit(algorithm, order, values, timestamps, seasonal_period, confidence)
+
         artifact.parent.mkdir(parents=True, exist_ok=True)
-        temporary = artifact.with_suffix(".tmp")
-        joblib.dump(model, temporary)
-        os.replace(temporary, artifact)
+        with NamedTemporaryFile(dir=artifact.parent, suffix=".tmp", delete=False) as temp:
+            temporary = Path(temp.name)
+        try:
+            joblib.dump(model, temporary)
+            with temporary.open("rb") as stream:
+                artifact_checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+            os.replace(temporary, artifact)
+        finally:
+            temporary.unlink(missing_ok=True)
         old_artifacts = sorted(
             (path for path in artifact.parent.glob("*.joblib") if path != artifact),
             key=lambda path: path.stat().st_mtime,
             reverse=True,
         )
-        for old_artifact in old_artifacts[4:]:
-            old_artifact.unlink()
         info = ModelInfo(
             model_key=key,
             name=f"{service}/{metric} forecaster",
@@ -356,14 +493,34 @@ class ModelManager:
                 f"{len(values)} aligned observations"
             ),
             configuration={
-                "requested_algorithm": requested_algorithm,
-                "seasonal_period": seasonal_period,
-                "prediction_confidence": confidence,
-                "selected_at": selected_at.isoformat(),
+                **settings,
+                "selection": settings,
+                "arima_order": order,
+                "selected_at": selected_at,
+                "artifact_sha256": artifact_checksum,
             },
             evaluation=evaluation,
             artifact_path=str(artifact),
             active=True,
         )
         self.repository.upsert_model(info)
+        for old_artifact in old_artifacts[4:]:
+            old_artifact.unlink(missing_ok=True)
         return model, info
+
+    @staticmethod
+    def _fit(
+        algorithm: str, order: ARIMAOrder | None, values: np.ndarray, timestamps: list[datetime],
+        seasonal_period: int, confidence: float,
+    ) -> BaseForecaster:
+        model = create_forecaster(
+            algorithm,
+            seasonal_period=seasonal_period,
+            confidence=confidence,
+            arima_order=order or (1, 1, 1),
+        ).fit(values, timestamps)
+        if isinstance(model, ARIMAForecaster) and not model.fitted_model.mle_retvals.get(
+            "converged", True
+        ):
+            raise ValueError("ARIMA fit failed to converge")
+        return model

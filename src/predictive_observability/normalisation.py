@@ -95,9 +95,12 @@ def safe_normalise_log(
         return None
 
 
+def log_identity(record: LogRecord) -> tuple[datetime, str, str, str | None]:
+    return record.timestamp, record.service, record.message, record.request_id
+
+
 def deduplicate_and_sort(records: list[LogRecord]) -> list[LogRecord]:
     unique: dict[tuple[Any, ...], LogRecord] = {}
     for record in records:
-        key = (record.timestamp, record.service, record.message, record.request_id)
-        unique[key] = record
+        unique[log_identity(record)] = record
     return sorted(unique.values(), key=lambda item: item.timestamp)

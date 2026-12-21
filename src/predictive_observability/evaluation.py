@@ -6,12 +6,15 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from statsmodels.tsa.stattools import adfuller
 
+from predictive_observability.config import DEFAULT_ARIMA_ORDERS
 from predictive_observability.correlation import correlate_events
 from predictive_observability.domain import AnomalyEvent, utc_now
 from predictive_observability.forecasting import (
     SeasonalNaiveForecaster,
     create_forecaster,
+    finite_forecast,
     regression_metrics,
 )
 from predictive_observability.log_anomaly import (
@@ -107,14 +110,28 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
     values += rng.normal(0, 0.5, observations)
     split = 576
     train, test = values[:split], values[split:]
-    algorithms = ["seasonal_naive", "ets"] + (["arima"] if include_arima else [])
     results = {}
-    for algorithm in algorithms:
+    for algorithm in ("seasonal_naive", "ets"):
         model = create_forecaster(algorithm, seasonal_period=60, confidence=0.95).fit(
             train, timestamps[:split]
         )
         predicted, lower, upper = model.predict(len(test))
         results[algorithm] = regression_metrics(test, predicted, lower, upper)
+    arima_analysis = {}
+    if include_arima:
+        orders = {}
+        for order in DEFAULT_ARIMA_ORDERS:
+            model = create_forecaster("arima", arima_order=order).fit(train, timestamps[:split])
+            predicted, lower, upper = finite_forecast(model, len(test))
+            orders[str(order)] = regression_metrics(test, predicted, lower, upper)
+        results["arima"] = orders["(1, 1, 1)"]
+        arima_analysis = {
+            "arima_order_comparison": orders,
+            "training_adf_p_values": {
+                "level": float(adfuller(train)[1]),
+                "first_difference": float(adfuller(np.diff(train))[1]),
+            },
+        }
 
     anomaly_indices = set(range(30, len(test), 45))
     labelled_test = test.copy()
@@ -131,8 +148,10 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
     model_predictions = []
     history_residuals = list(fitted_residuals[-100:])
     for position, value in enumerate(labelled_test):
-        history = np.concatenate([train, labelled_test[:position]])
-        expected = history[-60]
+        lag = position - 60
+        while lag in anomaly_indices:
+            lag -= 60
+        expected = labelled_test[lag] if lag >= 0 else train[lag]
         residual = score_residual(
             timestamp=timestamps[split + position],
             service="synthetic",
@@ -141,17 +160,19 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
             predicted=float(expected),
             lower_bound=float(expected - 1.96 * residual_sigma),
             upper_bound=float(expected + 1.96 * residual_sigma),
-            historical_residuals=history_residuals,
+            historical_residuals=history_residuals[-60:],
             model_version="evaluation-seasonal-naive",
             threshold=0.72,
             unhealthy_direction="high",
         )
         model_predictions.append(int(residual.is_anomaly))
-        history_residuals.append(residual.residual)
+        if position not in anomaly_indices:
+            history_residuals.append(residual.residual)
     return {
         "dataset": "synthetic-seasonal-metrics-v1",
         "split": {"train": [0, split - 1], "test": [split, observations - 1], "shuffle": False},
         "forecasting": results,
+        **arima_analysis,
         "anomaly_detection": {
             "injected_anomalies": len(anomaly_indices),
             "static_threshold_baseline": classification_metrics(labels, static_predictions),
@@ -187,15 +208,16 @@ def _correlation_experiment() -> dict[str, Any]:
         for offset, (service, source) in enumerate(
             [("database", "metrics"), ("payment-service", "logs"), ("api-gateway", "metrics")]
         ):
+            timestamp = base + timedelta(hours=incident_number, seconds=offset * 20)
             event = AnomalyEvent(
                 event_id=f"incident-{incident_number}-{service}",
                 source=source,
                 detector="evaluation",
                 service=service,
                 anomaly_type="evaluation_anomaly",
-                timestamp=base + timedelta(hours=incident_number, seconds=offset * 20),
-                window_start=base,
-                window_end=base + timedelta(minutes=1),
+                timestamp=timestamp,
+                window_start=timestamp,
+                window_end=timestamp + timedelta(minutes=1),
                 severity="high",
                 score=0.85,
             )

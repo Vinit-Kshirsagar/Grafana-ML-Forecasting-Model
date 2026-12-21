@@ -11,6 +11,42 @@ from predictive_observability.domain import (
     severity_for_score,
 )
 
+MIN_RESIDUAL_HISTORY = 5
+RESIDUAL_HISTORY_BUCKETS = 60
+
+
+def comparable_residuals(
+    history: list[ResidualPoint],
+    *,
+    timestamp: datetime,
+    predicted: float,
+    lower_bound: float,
+    upper_bound: float,
+    model_version: str,
+    interval: timedelta,
+    excluded: set[datetime],
+) -> list[float]:
+    """Keep the recent run of comparable forecasts, excluding confirmed failures."""
+    cutoff = timestamp - RESIDUAL_HISTORY_BUCKETS * interval
+    current_family = model_version.removeprefix("backtest-").split("-", 1)[0]
+    current_width = upper_bound - lower_bound
+    newer = timestamp
+    stable = []
+    for point in reversed(history):
+        if point.timestamp < cutoff or newer - point.timestamp > 2 * interval:
+            break
+        newer = point.timestamp
+        if point.timestamp in excluded:
+            continue
+        family = point.model_version.removeprefix("backtest-").split("-", 1)[0]
+        prior_width = point.upper_bound - point.lower_bound
+        level_tolerance = max(min(current_width, prior_width), abs(predicted) * 0.05, 0.001)
+        if family != current_family or abs(point.predicted - predicted) > level_tolerance:
+            break
+        if math.isfinite(point.residual):
+            stable.append(point.residual)
+    return list(reversed(stable))
+
 
 def score_residual(
     *,
@@ -29,22 +65,25 @@ def score_residual(
     residual = actual - predicted
     deviation_direction = "high" if residual > 0 else "low" if residual < 0 else "within"
     width = max(upper_bound - lower_bound, abs(predicted) * 0.02, 0.001)
+    directional_span = upper_bound - predicted if residual > 0 else predicted - lower_bound
+    practical_scale = max(directional_span, abs(predicted) * 0.01, 0.0005)
     outside = max(lower_bound - actual, actual - upper_bound, 0.0)
-    interval_violation = outside > 0
-    interval_score = 0.0
-    if interval_violation:
-        interval_score = min(1.0, 0.75 + 0.25 * (1 - math.exp(-outside / width)))
+    interval_score = -math.expm1(-outside / practical_scale)
 
-    robust_z = 0.0
     mad_score = 0.0
-    expected_residual = 0.0
-    if len(historical_residuals) >= 5:
-        values = np.asarray(historical_residuals, dtype=float)
+    values = np.asarray(historical_residuals, dtype=float)
+    values = values[np.isfinite(values)]
+    if len(values) >= MIN_RESIDUAL_HISTORY:
         expected_residual = float(np.median(values))
         mad = float(np.median(np.abs(values - expected_residual)))
         scale = max(1.4826 * mad, abs(expected_residual) * 0.02, width * 0.01, 0.001)
-        robust_z = abs(residual - expected_residual) / scale
-        mad_score = min(1.0, 1 - math.exp(-max(0.0, robust_z - 2.0) / 3.0))
+        centered_residual = residual - expected_residual
+        if centered_residual * residual > 0:
+            robust_z = abs(centered_residual) / scale
+            robust_score = -math.expm1(-max(0.0, robust_z - 2.0) / 3.0)
+            practical_deviation = min(abs(residual), abs(centered_residual))
+            magnitude_score = -math.expm1(-practical_deviation / practical_scale)
+            mad_score = min(robust_score, magnitude_score)
 
     score = max(interval_score, mad_score)
     direction_is_unhealthy = (
@@ -73,9 +112,14 @@ def residual_anomaly_event(
     criticality: str,
     unhealthy_direction: str,
     aggregation_seconds: int,
+    residual_history_count: int = MIN_RESIDUAL_HISTORY,
 ) -> AnomalyEvent | None:
     if not residual.is_anomaly:
         return None
+    warming_up = residual_history_count < MIN_RESIDUAL_HISTORY
+    severity = severity_for_score(residual.score, criticality)
+    if warming_up and severity in {"high", "critical"}:
+        severity = "medium"
     return AnomalyEvent(
         source="metrics",
         detector="forecast_interval_and_mad_residual_detector",
@@ -84,7 +128,7 @@ def residual_anomaly_event(
         timestamp=residual.timestamp,
         window_start=residual.timestamp,
         window_end=residual.timestamp + timedelta(seconds=aggregation_seconds),
-        severity=severity_for_score(residual.score, criticality),
+        severity=severity,
         score=residual.score,
         model_version=residual.model_version,
         evidence={
@@ -95,6 +139,8 @@ def residual_anomaly_event(
             "residual": residual.residual,
             "direction": residual.direction,
             "unhealthy_direction": unhealthy_direction,
+            "warming_up": warming_up,
+            "residual_history_count": residual_history_count,
             "prediction_interval_violated": not (
                 residual.lower_bound <= residual.actual <= residual.upper_bound
             ),
@@ -120,18 +166,37 @@ def predictive_degradation_event(
     if currently_unhealthy or not forecasts:
         return None
 
-    crossing: ForecastPoint | None = None
-    for point in forecasts:
-        if unhealthy_direction == "high" and point.predicted >= degradation_threshold:
-            crossing = point
+    if unhealthy_direction == "both":
+        return None
+    future = sorted(
+        (
+            point for point in forecasts
+            if point.timestamp > latest_timestamp
+            and all(
+                math.isfinite(value)
+                for value in (point.predicted, point.lower_bound, point.upper_bound)
+            )
+            and point.lower_bound <= point.predicted <= point.upper_bound
+        ),
+        key=lambda point: point.timestamp,
+    )
+    sign = 1 if unhealthy_direction == "high" else -1
+    point_crossing = None
+    crossing = None
+    supporting_bound = degradation_threshold
+    for point in future:
+        if sign * (point.predicted - degradation_threshold) < 0:
+            continue
+        if point_crossing is None:
+            point_crossing = point.timestamp
+        bound = point.lower_bound if sign == 1 else point.upper_bound
+        if sign * (bound - degradation_threshold) >= 0:
+            crossing, supporting_bound = point, bound
             break
-        if unhealthy_direction == "low" and point.predicted <= degradation_threshold:
-            crossing = point
-            break
-    if crossing is None:
+    if crossing is None or point_crossing is None:
         return None
 
-    distance = abs(crossing.predicted - degradation_threshold)
+    distance = abs(supporting_bound - degradation_threshold)
     scale = max(abs(degradation_threshold) * 0.05, 0.01)
     score = min(0.94, 0.70 + 0.2 * (1 - math.exp(-distance / scale)))
     service = crossing.service
@@ -152,6 +217,9 @@ def predictive_degradation_event(
             "degradation_threshold": degradation_threshold,
             "direction": unhealthy_direction,
             "first_expected_crossing": crossing.timestamp.isoformat(),
+            "first_point_crossing": point_crossing.isoformat(),
+            "supporting_bound": supporting_bound,
+            "uncertainty_rule": "entire prediction interval reaches the unhealthy threshold",
             "predicted": crossing.predicted,
             "lower_bound": crossing.lower_bound,
             "upper_bound": crossing.upper_bound,
@@ -162,7 +230,7 @@ def predictive_degradation_event(
                     "lower_bound": item.lower_bound,
                     "upper_bound": item.upper_bound,
                 }
-                for item in forecasts
+                for item in future
             ],
         },
     )
