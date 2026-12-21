@@ -204,24 +204,72 @@ python scripts/smoke_test.py --require-ml --timeout 600
 
 For local API development, use `DATABASE_URL=sqlite:///./state/intelligence.db`. The continuous worker requires Loki and Prometheus; the API can start independently.
 
-## Reproducible ML evaluation
+## Evaluation results
+
+### TraceBench anomaly detection
+
+Evaluated on **21 December 2026** using the supplied **HDFS TraceBench** dataset:
+
+- **226,767 normal traces** and **29,817 failure traces** available locally
+- **2,155 event features**
+- 12 normal scenarios and all 16 failure families sampled
+- 1,440 normal training tasks, 480 validation tasks, and 480 normal test tasks
+- 239 failure tasks from two completely unseen failure families: `AN_Sys_panicDN` and `COM_Mul_AA`
+- Thresholds selected only from normal validation scores, never from failure labels
+
+The raw event vectors were also verified against the supplied preprocessed vectors, including an unquoted-comma message case.
+
+| Model and features | Precision | Recall | F1 | False-positive rate |
+|---|---:|---:|---:|---:|
+| **Isolation Forest, log-scaled counts** | **0.8409** | **0.7741** | **0.8061** | **0.0729** |
+| PCA reconstruction, log-scaled counts | 0.8444 | 0.4770 | 0.6096 | 0.0438 |
+| Isolation Forest, event distribution | 0.1364 | 0.0126 | 0.0230 | 0.0396 |
+| PCA reconstruction, event distribution | 0.4468 | 0.0879 | 0.1469 | 0.0542 |
+
+**Best split result: F1 0.8061.** This exceeds the experimental 0.80 target on this particular held-out split, but is **not a general production-performance claim**.
+
+Detection varied substantially by family:
+
+| Held-out family | Tasks | Detection rate with log-scaled Isolation Forest |
+|---|---:|---:|
+| `AN_Sys_panicDN` | 39 | 2.56% |
+| `COM_Mul_AA` | 200 | 92.00% |
+
+Other evaluation splits produced lower scores, including **F1 0.753** on one four-family run and near-zero scores on some unseen failure families. Model and feature choices therefore need evaluation across multiple failure families—not selection from a single favorable result. The older bounded **F1 0.0** result is also retained as a negative finding rather than hidden.
+
+### Verification status
+
+- **167 offline tests passed**, with three optional integration skips
+- **All three live Prometheus integration tests passed separately**
+- Ruff, Python compilation, Compose validation, and deployment smoke checks passed
+- Real PostgreSQL checkout persistence, failure recovery, and incident detection verified
+
+### Reproduce the evaluation
+
+Run the synthetic baselines and the scenario-aware TraceBench evaluation:
 
 ```bash
-# Synthetic baselines, forecasting, detection, and correlation
+# Synthetic forecasting, detection, and correlation
 python -m predictive_observability.evaluation \
   --output reports/synthetic-evaluation.json
 
-# Bounded TraceBench experiment using separately supplied data
-python scripts/evaluate_tracebench.py \
-  --normal data/preprocessed/normal_trace.csv \
-  --failure data/preprocessed/failure_trace.csv \
-  --max-rows 3000 \
-  --output reports/tracebench-evaluation.json
+# All-family held-out TraceBench evaluation
+python scripts/evaluate_tracebench_scenarios.py \
+  --scenarios 16 \
+  --normal-scenarios 12 \
+  --max-tasks 200 \
+  --output reports/tracebench-all-families-evaluation.json
 ```
 
-The initial synthetic log Isolation Forest experiment achieved **F1 0.8696**. The bounded TraceBench split achieved **F1 0.0** and is retained as a negative result—not hidden or presented as success. These experiments do not establish production performance.
+The generated report is saved to:
 
-The approximately **5 GB local dataset is intentionally excluded from Git**. See [dataset management](docs/datasets.md) for acquisition and evaluation guidance.
+```text
+reports/tracebench-all-families-evaluation.json
+```
+
+Detailed methods, additional splits, and limitations are in [evaluation results](docs/evaluation-results.md) and [ML research](docs/ml-research.md).
+
+The approximately **5 GB local dataset is intentionally excluded from Git**. See [dataset management](docs/datasets.md) for acquisition and evaluation guidance. JSON reports are ignored by Git and should be preserved with any published evaluation claims.
 
 ## Configuration and operations
 
