@@ -14,5 +14,6 @@ state/
 data/
 reports/*.json
 !reports/.gitkeep
+/work_split/
 *.log
 .DS_Store
