@@ -1,0 +1,1390 @@
+{
+  "experiment_timestamp": "2026-12-21T22:12:09.691037+00:00",
+  "benchmark": "offline scenario-correlation replay",
+  "repeats_per_scenario": 5,
+  "weights": {
+    "timing": 0.45,
+    "dependency": 0.35,
+    "signal_diversity": 0.2
+  },
+  "scenarios": [
+    {
+      "scenario": "SIM-01",
+      "target_service": "payment-service",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6666666666666666,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-02",
+      "target_service": "payment-service",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-03",
+      "target_service": "payment-service",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6666666666666666,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-04",
+      "target_service": "api-gateway",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident_rate": 1.0,
+      "exactly_one_target_incident_rate": 0.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.6
+    },
+    {
+      "scenario": "SIM-05",
+      "target_service": "database",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6666666666666666,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-06",
+      "target_service": "auth-service",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-07",
+      "target_service": "payment-service",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-08",
+      "target_service": "api-gateway",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident_rate": 1.0,
+      "exactly_one_target_incident_rate": 0.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.6
+    },
+    {
+      "scenario": "SIM-09",
+      "target_service": "database",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 0.0,
+      "exactly_one_target_incident_rate": 1.0,
+      "pair_precision": 0.6666666666666666,
+      "pair_recall": 1.0
+    },
+    {
+      "scenario": "SIM-10",
+      "target_service": "background-worker",
+      "runs": 5,
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 1.0,
+      "duplicate_incident_rate": 1.0,
+      "exactly_one_target_incident_rate": 0.0,
+      "pair_precision": 1.0,
+      "pair_recall": 0.5
+    }
+  ],
+  "runs": [
+    {
+      "scenario": "SIM-01",
+      "repeat": 0,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:cpu_usage_percent_forecast_deviation",
+      "expected_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation"
+      ],
+      "observed_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-01",
+      "repeat": 1,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:cpu_usage_percent_forecast_deviation",
+      "expected_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation"
+      ],
+      "observed_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-01",
+      "repeat": 2,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:cpu_usage_percent_forecast_deviation",
+      "expected_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation"
+      ],
+      "observed_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-01",
+      "repeat": 3,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:cpu_usage_percent_forecast_deviation",
+      "expected_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation"
+      ],
+      "observed_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-01",
+      "repeat": 4,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:cpu_usage_percent_forecast_deviation",
+      "expected_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation"
+      ],
+      "observed_types": [
+        "cpu_pressure",
+        "cpu_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-02",
+      "repeat": 0,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:memory_usage_percent_forecast_deviation",
+      "expected_types": [
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-02",
+      "repeat": 1,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:memory_usage_percent_forecast_deviation",
+      "expected_types": [
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-02",
+      "repeat": 2,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:memory_usage_percent_forecast_deviation",
+      "expected_types": [
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-02",
+      "repeat": 3,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:memory_usage_percent_forecast_deviation",
+      "expected_types": [
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-02",
+      "repeat": 4,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:memory_usage_percent_forecast_deviation",
+      "expected_types": [
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "memory_pressure",
+        "memory_usage_percent_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-03",
+      "repeat": 0,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-03",
+      "repeat": 1,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-03",
+      "repeat": 2,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-03",
+      "repeat": 3,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-03",
+      "repeat": 4,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "database_connection_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-04",
+      "repeat": 0,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_requests_per_second_forecast_deviation",
+      "expected_types": [
+        "cpu_usage_percent_forecast_deviation",
+        "http_requests_per_second_forecast_deviation",
+        "traffic_surge"
+      ],
+      "observed_types": [
+        "http_requests_per_second_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "traffic_surge"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-04",
+      "repeat": 1,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_requests_per_second_forecast_deviation",
+      "expected_types": [
+        "cpu_usage_percent_forecast_deviation",
+        "http_requests_per_second_forecast_deviation",
+        "traffic_surge"
+      ],
+      "observed_types": [
+        "http_requests_per_second_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "traffic_surge"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-04",
+      "repeat": 2,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_requests_per_second_forecast_deviation",
+      "expected_types": [
+        "cpu_usage_percent_forecast_deviation",
+        "http_requests_per_second_forecast_deviation",
+        "traffic_surge"
+      ],
+      "observed_types": [
+        "http_requests_per_second_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "traffic_surge"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-04",
+      "repeat": 3,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_requests_per_second_forecast_deviation",
+      "expected_types": [
+        "cpu_usage_percent_forecast_deviation",
+        "http_requests_per_second_forecast_deviation",
+        "traffic_surge"
+      ],
+      "observed_types": [
+        "http_requests_per_second_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "traffic_surge"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-04",
+      "repeat": 4,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_requests_per_second_forecast_deviation",
+      "expected_types": [
+        "cpu_usage_percent_forecast_deviation",
+        "http_requests_per_second_forecast_deviation",
+        "traffic_surge"
+      ],
+      "observed_types": [
+        "http_requests_per_second_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "traffic_surge"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-05",
+      "repeat": 0,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-05",
+      "repeat": 1,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-05",
+      "repeat": 2,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-05",
+      "repeat": 3,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-05",
+      "repeat": 4,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "slow_database_query",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-06",
+      "repeat": 0,
+      "target_service": "auth-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "auth-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-06",
+      "repeat": 1,
+      "target_service": "auth-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "auth-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-06",
+      "repeat": 2,
+      "target_service": "auth-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "auth-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-06",
+      "repeat": 3,
+      "target_service": "auth-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "auth-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-06",
+      "repeat": 4,
+      "target_service": "auth-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "auth-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "authentication_failed",
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-07",
+      "repeat": 0,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "service_unavailable"
+      ],
+      "observed_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "service_unavailable",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-07",
+      "repeat": 1,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "service_unavailable"
+      ],
+      "observed_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "service_unavailable",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-07",
+      "repeat": 2,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "service_unavailable"
+      ],
+      "observed_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "service_unavailable",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-07",
+      "repeat": 3,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "service_unavailable"
+      ],
+      "observed_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "service_unavailable",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-07",
+      "repeat": 4,
+      "target_service": "payment-service",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.7975,
+      "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+      "expected_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "service_unavailable"
+      ],
+      "observed_types": [
+        "http_error_rate_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "service_unavailable",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-08",
+      "repeat": 0,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_throughput_bytes_per_second_forecast_deviation",
+        "network_timeout"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_timeout"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-08",
+      "repeat": 1,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_throughput_bytes_per_second_forecast_deviation",
+        "network_timeout"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_timeout"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-08",
+      "repeat": 2,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_throughput_bytes_per_second_forecast_deviation",
+        "network_timeout"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_timeout"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-08",
+      "repeat": 3,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_throughput_bytes_per_second_forecast_deviation",
+        "network_timeout"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_timeout"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-08",
+      "repeat": 4,
+      "target_service": "api-gateway",
+      "top1_correct": true,
+      "anomaly_recall": 0.6666666666666666,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "api-gateway:http_response_duration_seconds_forecast_deviation",
+      "expected_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_throughput_bytes_per_second_forecast_deviation",
+        "network_timeout"
+      ],
+      "observed_types": [
+        "http_response_duration_seconds_forecast_deviation",
+        "network_timeout"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.6
+      }
+    },
+    {
+      "scenario": "SIM-09",
+      "repeat": 0,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:disk_usage_percent_forecast_deviation",
+      "expected_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-09",
+      "repeat": 1,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:disk_usage_percent_forecast_deviation",
+      "expected_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-09",
+      "repeat": 2,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:disk_usage_percent_forecast_deviation",
+      "expected_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-09",
+      "repeat": 3,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:disk_usage_percent_forecast_deviation",
+      "expected_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-09",
+      "repeat": 4,
+      "target_service": "database",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": false,
+      "target_group_count": 1,
+      "confidence": 0.85,
+      "probable_cause": "database:disk_usage_percent_forecast_deviation",
+      "expected_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation"
+      ],
+      "observed_types": [
+        "disk_capacity_warning",
+        "disk_usage_percent_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "unrelated_anomaly"
+      ],
+      "pair_metrics": {
+        "pair_precision": 0.6666666666666666,
+        "pair_recall": 1.0
+      }
+    },
+    {
+      "scenario": "SIM-10",
+      "repeat": 0,
+      "target_service": "background-worker",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "background-worker:active_connections_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.5
+      }
+    },
+    {
+      "scenario": "SIM-10",
+      "repeat": 1,
+      "target_service": "background-worker",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "background-worker:active_connections_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.5
+      }
+    },
+    {
+      "scenario": "SIM-10",
+      "repeat": 2,
+      "target_service": "background-worker",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "background-worker:active_connections_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.5
+      }
+    },
+    {
+      "scenario": "SIM-10",
+      "repeat": 3,
+      "target_service": "background-worker",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "background-worker:active_connections_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.5
+      }
+    },
+    {
+      "scenario": "SIM-10",
+      "repeat": 4,
+      "target_service": "background-worker",
+      "top1_correct": true,
+      "anomaly_recall": 1.0,
+      "duplicate_incident": true,
+      "target_group_count": 2,
+      "confidence": 0.78,
+      "probable_cause": "background-worker:active_connections_forecast_deviation",
+      "expected_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "observed_types": [
+        "active_connections_forecast_deviation",
+        "http_response_duration_seconds_forecast_deviation",
+        "worker_backlog"
+      ],
+      "pair_metrics": {
+        "pair_precision": 1.0,
+        "pair_recall": 0.5
+      }
+    }
+  ],
+  "aggregate": {
+    "top1_accuracy": 1.0,
+    "anomaly_recall": 0.9333333333333335,
+    "duplicate_incident_rate": 0.3,
+    "exactly_one_target_incident_rate": 0.7
+  },
+  "limitations": [
+    "Offline replay of configured scenario signals, not a live stack reset/injection.",
+    "Weights affect probable-cause ranking only; grouping uses temporal/dependency rules.",
+    "Detection recall is represented by the configured expected signal events."
+  ]
+}

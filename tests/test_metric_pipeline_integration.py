@@ -21,7 +21,7 @@ MINUTE = timedelta(minutes=1)
 def live_pipeline(repository, tmp_path):
     url = os.getenv("PHASE1_PROMETHEUS_URL")
     if not url:
-        pytest.skip("Set PHASE1_PROMETHEUS_URL to the running Compose Prometheus endpoint")
+        pytest.skip("Set PHASE1_PROMETHEUS_URL to the running Compose Prometheus endpoint")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
     config = load_config("config/services.yaml")
     config.services = {SERVICE: config.services[SERVICE]}
     config.metrics = {METRIC: config.metrics[METRIC]}

@@ -7,10 +7,23 @@ processing:
   correlation_max_span_seconds: 180
   min_metric_samples: 6
   forecast_min_selection_samples: 30
-  min_log_windows: 6
+  min_log_windows: 200
   log_contamination: 0.05
   log_anomaly_threshold: 0.68
-  metric_anomaly_threshold: 0.72
+  log_threshold_provenance:
+    source: synthetic-log-windows-v1 plus live Loki normal history
+    selected_at: "2026-12-22"
+    rule: 0.95 quantile of held-out normal Isolation Forest scores
+    note: Synthetic operating point is provisional; live model records store the actual calibration
+  metric_anomaly_threshold: 0.7330804636538342
+  metric_threshold_provenance:
+    source: synthetic-seasonal-metrics-v1
+    selected_at: "2026-12-22"
+    rule: max_f1_on_calibration_scores
+    calibration_positions: "0..71"
+    test_positions: "72..143"
+    test_f1: 0.888888888888889
+    note: Selected on synthetic calibration scores; not production-calibrated
   prediction_confidence: 0.95
   seasonal_period_minutes: 60
   # Smaller pages avoid timeouts while keeping the full lookback.

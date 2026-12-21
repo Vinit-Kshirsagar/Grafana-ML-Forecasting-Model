@@ -17,7 +17,7 @@ def test_simulator_observes_a_duration_for_each_generated_request(tmp_path):
         "demo_http_requests_total", {**labels, "route": "/demo"}
     )
     assert duration_count == request_count
-    assert duration_count >= round(values["rps"] * 2)
+    assert duration_count is not None and duration_count >= round(values["rps"] * 2)
 
 
 def test_simulator_generates_structured_logs_and_failure_effects(tmp_path):

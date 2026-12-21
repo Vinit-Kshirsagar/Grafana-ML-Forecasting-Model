@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
@@ -17,10 +17,12 @@ class ProcessingConfig(BaseModel):
     correlation_max_span_seconds: int = Field(default=DEFAULT_CORRELATION_MAX_SPAN_SECONDS, gt=0)
     min_metric_samples: int = Field(default=6, ge=3)
     forecast_min_selection_samples: int = Field(default=30, ge=5)
-    min_log_windows: int = Field(default=6, ge=3)
+    min_log_windows: int = Field(default=200, ge=3)
     log_contamination: float = Field(default=0.05, gt=0, le=0.25)
     log_anomaly_threshold: float = Field(default=0.68, gt=0, lt=1)
+    log_threshold_provenance: dict[str, Any] = Field(default_factory=dict)
     metric_anomaly_threshold: float = Field(default=0.72, gt=0, lt=1)
+    metric_threshold_provenance: dict[str, Any] = Field(default_factory=dict)
     prediction_confidence: float = Field(default=0.95, gt=0.5, lt=1)
     seasonal_period_minutes: int = Field(default=60, ge=2)
     loki_max_entries: int = Field(default=10000, ge=100)

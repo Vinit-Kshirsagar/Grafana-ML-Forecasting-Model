@@ -1,7 +1,7 @@
 import json
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal, cast
 
 from pydantic import ValidationError
 
@@ -70,7 +70,10 @@ def normalise_log(
     record = LogRecord(
         timestamp=parse_timestamp(event_timestamp),
         service=service,
-        level=_LEVELS.get(level_value, "INFO"),
+        level=cast(
+            Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+            _LEVELS.get(level_value, "INFO"),
+        ),
         message=message,
         event=payload.get("event") or payload.get("event_type"),
         trace_id=payload.get("trace_id"),
@@ -82,14 +85,48 @@ def normalise_log(
     return record
 
 
+SEVERITY_RULES = {
+    "critical": ("fatal", "panic", "critical"),
+    "error": ("error", "exception", "failed", "failure", "timeout", "unable"),
+    "warning": ("warn", "warning", "degraded"),
+}
+
+
+def infer_level(message: str) -> str:
+    """Infer severity for datasets that have no explicit level field."""
+    lowered = message.lower()
+    for level in ("critical", "error", "warning"):
+        if any(keyword in lowered for keyword in SEVERITY_RULES[level]):
+            return {"critical": "CRITICAL", "error": "ERROR", "warning": "WARNING"}[level]
+    return "INFO"
+
+
+def payload_level(raw: str | dict[str, Any]) -> str | None:
+    if isinstance(raw, dict):
+        value = raw.get("level")
+        return str(value) if value is not None else None
+    try:
+        payload = json.loads(raw)
+        if isinstance(payload, dict):
+            value = payload.get("level")
+            return str(value) if value is not None else None
+    except (json.JSONDecodeError, TypeError):
+        pass
+    return None
+
+
 def safe_normalise_log(
     raw: str | dict[str, Any],
     *,
     timestamp: Any = None,
     labels: dict[str, str] | None = None,
+    infer_severity: bool = False,
 ) -> LogRecord | None:
     try:
-        return normalise_log(raw, timestamp=timestamp, labels=labels)
+        record = normalise_log(raw, timestamp=timestamp, labels=labels)
+        if infer_severity and not (payload_level(raw) or (labels or {}).get("level")):
+            record = record.model_copy(update={"level": infer_level(record.message)})
+        return record
     except (ValueError, TypeError, ValidationError) as exc:
         logger.warning("Skipping invalid log record: %s", exc)
         return None

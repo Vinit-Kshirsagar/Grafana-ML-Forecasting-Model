@@ -1,11 +1,13 @@
 import argparse
 import json
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, cast
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import average_precision_score
 from statsmodels.tsa.stattools import adfuller
 
 from predictive_observability.config import DEFAULT_ARIMA_ORDERS
@@ -16,6 +18,7 @@ from predictive_observability.forecasting import (
     create_forecaster,
     finite_forecast,
     regression_metrics,
+    with_split_conformal,
 )
 from predictive_observability.log_anomaly import (
     FEATURE_NAMES,
@@ -46,6 +49,73 @@ def classification_metrics(actual: list[int], predicted: list[int]) -> dict[str,
     }
 
 
+def recall_at_false_positive_budget(
+    actual: list[int], scores: Sequence[float] | np.ndarray, budget: float
+) -> dict[str, float]:
+    """Return recall at a false-positive budget without selecting on the test set."""
+    if not 0 <= budget <= 1:
+        raise ValueError("False-positive budget must be between zero and one")
+    negatives = [score for truth, score in zip(actual, scores, strict=True) if truth == 0]
+    positives = [score for truth, score in zip(actual, scores, strict=True) if truth == 1]
+    if not negatives or not positives:
+        raise ValueError("Both normal and anomalous scores are required")
+    ordered = sorted(negatives, reverse=True)
+    allowed = min(len(ordered), int(np.floor(budget * len(ordered))))
+    cutoff = ordered[allowed] if allowed < len(ordered) else ordered[-1]
+    return {
+        "false_positive_budget": budget,
+        "score_cutoff": cutoff,
+        "recall": float(np.mean(np.asarray(positives) >= cutoff)),
+    }
+
+
+def classification_report(
+    actual: list[int],
+    predicted: list[int],
+    scores: list[float],
+    *,
+    positive_prior: float | None = None,
+) -> dict[str, Any]:
+    truth = np.asarray(actual, dtype=int)
+    sampled_prior = float(np.mean(truth)) if len(truth) else 0.0
+    weights = None
+    if positive_prior is not None:
+        if not 0 < positive_prior < 1:
+            raise ValueError("Natural positive prior must be between zero and one")
+        if sampled_prior in {0.0, 1.0}:
+            raise ValueError("Both classes are required for natural-prior weighting")
+        weights = np.where(
+            truth == 1,
+            positive_prior / sampled_prior,
+            (1 - positive_prior) / (1 - sampled_prior),
+        )
+        weighted_tp = float(np.sum(weights * (truth == 1) * (np.asarray(predicted) == 1)))
+        weighted_fp = float(np.sum(weights * (truth == 0) * (np.asarray(predicted) == 1)))
+        weighted_fn = float(np.sum(weights * (truth == 1) * (np.asarray(predicted) == 0)))
+        precision = weighted_tp / (weighted_tp + weighted_fp) if weighted_tp + weighted_fp else 0.0
+        recall = weighted_tp / (weighted_tp + weighted_fn) if weighted_tp + weighted_fn else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    else:
+        precision = None
+        recall = None
+        f1 = None
+    base = classification_metrics(actual, predicted)
+    report = {
+        **base,
+        "average_precision": float(average_precision_score(truth, scores, sample_weight=weights)),
+        "positive_prior": positive_prior if positive_prior is not None else sampled_prior,
+        "sampled_positive_prior": sampled_prior,
+        "recall_at_1_percent_fpr": recall_at_false_positive_budget(actual, scores, 0.01)["recall"],
+        "recall_at_5_percent_fpr": recall_at_false_positive_budget(actual, scores, 0.05)["recall"],
+    }
+    if positive_prior is not None:
+        report["precision"] = precision
+        report["recall"] = recall
+        report["f1"] = f1
+        report["prior_weighting"] = "natural_prior"
+    return report
+
+
 def _log_experiment(rng: np.random.Generator) -> dict[str, Any]:
     def normal_rows(count: int) -> pd.DataFrame:
         totals = rng.integers(25, 45, count)
@@ -68,7 +138,7 @@ def _log_experiment(rng: np.random.Generator) -> dict[str, Any]:
                     "max_template_ratio": float(rng.uniform(0.45, 0.7)),
                 }
             )
-        return pd.DataFrame(rows, columns=FEATURE_NAMES)
+        return pd.DataFrame(rows, columns=pd.Index(FEATURE_NAMES))
 
     train = normal_rows(350)
     normal_test = normal_rows(100)
@@ -100,6 +170,91 @@ def _log_experiment(rng: np.random.Generator) -> dict[str, Any]:
     }
 
 
+def _choose_f1_threshold(actual: list[int], scores: list[float]) -> dict[str, Any]:
+    """Choose an operating point on calibration data only."""
+    truth = np.asarray(actual, dtype=int)
+    values = np.asarray(scores, dtype=float)
+    if len(np.unique(truth)) < 2:
+        raise ValueError("Threshold calibration requires both classes")
+    best = None
+    for threshold in np.unique(values):
+        metrics = classification_metrics(truth.tolist(), (values >= threshold).astype(int).tolist())
+        key = (metrics["f1"], metrics["precision"], metrics["recall"], -float(threshold))
+        if best is None or key > best[0]:
+            best = (key, float(threshold), metrics)
+    if best is None:
+        raise ValueError("No threshold candidates")
+    return {
+        "rule": "max_f1_on_calibration_scores",
+        "threshold": best[1],
+        "calibration_metrics": best[2],
+    }
+
+
+def _conformal_experiment(rng: np.random.Generator) -> dict[str, Any]:
+    """Rolling-origin backtest of horizon-specific split-conformal intervals."""
+    observations = 1200
+    horizon = 15
+    timestamps = [
+        datetime(2026, 1, 1, tzinfo=UTC) + timedelta(minutes=i) for i in range(observations)
+    ]
+    index = np.arange(observations)
+    values = 40 + 8 * np.sin(2 * np.pi * index / 60) + 2 * np.sin(2 * np.pi * index / 240)
+    values += rng.normal(0, 0.5, observations)
+    calibration_origins = list(range(720, observations - horizon, 30))
+    per_horizon_hits = {step: [] for step in range(1, horizon + 1)}
+    per_horizon_widths = {step: [] for step in range(1, horizon + 1)}
+    injected_hits = []
+    models = {}
+    for algorithm in ("seasonal_naive", "ets"):
+        for origin in calibration_origins:
+            train = values[:origin]
+            test = values[origin : origin + horizon]
+            base = create_forecaster(algorithm, seasonal_period=60, confidence=0.95).fit(
+                train, timestamps[:origin]
+            )
+            model = with_split_conformal(
+                base,
+                train,
+                timestamps[:origin],
+                calibration_size=120,
+                horizon=horizon,
+                confidence=0.95,
+            )
+            predicted, lower, upper = model.predict(horizon)
+            for step in range(1, horizon + 1):
+                hit = bool(lower[step - 1] <= test[step - 1] <= upper[step - 1])
+                per_horizon_hits[step].append(hit)
+                per_horizon_widths[step].append(float(upper[step - 1] - lower[step - 1]))
+            for step in (2, 7, 12):
+                injected = test[step - 1] + 12
+                injected_hits.append(bool(lower[step - 1] <= injected <= upper[step - 1]))
+        models[algorithm] = {
+            "interval_method": getattr(model, "calibration", {"method": "heuristic"})["method"],
+            "calibration_origins": len(calibration_origins),
+        }
+    coverage = {str(step): float(np.mean(per_horizon_hits[step])) for step in range(1, horizon + 1)}
+    widths = {str(step): float(np.mean(per_horizon_widths[step])) for step in range(1, horizon + 1)}
+    all_hits = [hit for hits in per_horizon_hits.values() for hit in hits]
+    return {
+        "method": "split_conformal",
+        "confidence": 0.95,
+        "calibration_observations": 120,
+        "calibration_origins_per_test_origin": "up to 24 rolling origins",
+        "test_origins": len(calibration_origins),
+        "horizon": horizon,
+        "models": models,
+        "coverage": float(np.mean(all_hits)),
+        "per_horizon_coverage": coverage,
+        "mean_interval_width": float(
+            np.mean([width for values in per_horizon_widths.values() for width in values])
+        ),
+        "per_horizon_mean_width": widths,
+        "injected_incident_coverage": float(np.mean(injected_hits)),
+        "limit": "Exchangeability is expected on ordinary traffic, not injected incidents",
+    }
+
+
 def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[str, Any]:
     observations = 720
     timestamps = [
@@ -115,8 +270,19 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
         model = create_forecaster(algorithm, seasonal_period=60, confidence=0.95).fit(
             train, timestamps[:split]
         )
+        model = with_split_conformal(
+            model,
+            train,
+            timestamps[:split],
+            calibration_size=max(120, len(test) + 20),
+            horizon=len(test),
+            confidence=0.95,
+        )
         predicted, lower, upper = model.predict(len(test))
-        results[algorithm] = regression_metrics(test, predicted, lower, upper)
+        results[algorithm] = {
+            **regression_metrics(test, predicted, lower, upper),
+            "interval_method": getattr(model, "calibration", {"method": "heuristic"})["method"],
+        }
     arima_analysis = {}
     if include_arima:
         orders = {}
@@ -133,7 +299,7 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
             },
         }
 
-    anomaly_indices = set(range(30, len(test), 45))
+    anomaly_indices = set(range(15, len(test), 15))
     labelled_test = test.copy()
     for position in anomaly_indices:
         labelled_test[position] += 12
@@ -146,6 +312,7 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
     static_limit = float(np.mean(train) + 3 * np.std(train))
     static_predictions = [int(value > static_limit) for value in labelled_test]
     model_predictions = []
+    scores = []
     history_residuals = list(fitted_residuals[-100:])
     for position, value in enumerate(labelled_test):
         lag = position - 60
@@ -166,8 +333,35 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
             unhealthy_direction="high",
         )
         model_predictions.append(int(residual.is_anomaly))
+        scores.append(float(residual.score))
         if position not in anomaly_indices:
             history_residuals.append(residual.residual)
+    calibration_end = len(test) // 2
+    calibration_indices = list(range(calibration_end))
+    test_indices = list(range(calibration_end, len(test)))
+    calibration = _choose_f1_threshold(
+        [labels[index] for index in calibration_indices],
+        [scores[index] for index in calibration_indices],
+    )
+    calibrated_predictions = (np.asarray(scores) >= calibration["threshold"]).astype(int)
+    calibration["test_metrics"] = classification_metrics(
+        [labels[index] for index in test_indices],
+        calibrated_predictions[test_indices].tolist(),
+    )
+    calibration["calibration_positions"] = calibration_indices
+    calibration["test_positions"] = test_indices
+    calibration["score_quantiles"] = {
+        "normal": {
+            str(q): float(np.quantile(np.asarray(scores)[np.asarray(labels) == 0], q))
+            for q in (0.5, 0.9, 0.95, 0.99)
+        },
+        "anomalous": {
+            str(q): float(np.quantile(np.asarray(scores)[np.asarray(labels) == 1], q))
+            for q in (0.0, 0.1, 0.5, 0.9, 1.0)
+        },
+    }
+    calibration["source"] = "synthetic-seasonal-metrics-v1"
+    calibration["selected_at"] = "2026-12-22"
     return {
         "dataset": "synthetic-seasonal-metrics-v1",
         "split": {"train": [0, split - 1], "test": [split, observations - 1], "shuffle": False},
@@ -177,6 +371,8 @@ def _forecast_experiment(rng: np.random.Generator, include_arima: bool) -> dict[
             "injected_anomalies": len(anomaly_indices),
             "static_threshold_baseline": classification_metrics(labels, static_predictions),
             "prediction_interval_and_mad": classification_metrics(labels, model_predictions),
+            "fixed_threshold": 0.72,
+            "threshold_calibration": calibration,
         },
     }
 
@@ -211,7 +407,7 @@ def _correlation_experiment() -> dict[str, Any]:
             timestamp = base + timedelta(hours=incident_number, seconds=offset * 20)
             event = AnomalyEvent(
                 event_id=f"incident-{incident_number}-{service}",
-                source=source,
+                source=cast(Literal["logs", "metrics"], source),
                 detector="evaluation",
                 service=service,
                 anomaly_type="evaluation_anomaly",
@@ -273,6 +469,7 @@ def run_evaluation(include_arima: bool = False) -> dict[str, Any]:
         "random_seed": 20261218,
         "log_anomaly_detection": _log_experiment(rng),
         "metric_forecasting_and_detection": _forecast_experiment(rng, include_arima),
+        "forecast_interval_calibration": _conformal_experiment(rng),
         "failure_correlation": _correlation_experiment(),
         "limitations": [
             "Synthetic results demonstrate reproducibility, not production performance.",

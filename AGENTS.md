@@ -9,6 +9,7 @@ Local-first predictive observability MVP based on `docs/prd.md`: Grafana + Loki 
 - Install: `python -m venv .venv && .venv/bin/pip install -e '.[dev]'` (Windows: `.venv\Scripts\pip`)
 - Unit tests: `pytest`
 - Lint: `ruff check .`
+- Type check: `ty check src tests`
 - Compile: `python -m compileall -q src tests scripts`
 - Start: `docker compose --env-file .env up --build -d`
 - Compose validation: `docker compose --env-file .env.example config --quiet`

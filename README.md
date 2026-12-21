@@ -95,7 +95,7 @@ docker compose --env-file .env up --build -d
 
 Use the Grafana credentials configured in `.env`. Host ports bind to `127.0.0.1`, and PostgreSQL is not exposed to the host.
 
-> **Warm-up:** Allow at least six completed one-minute windows for initial ML inference. Forecasts become more useful as longer history accumulates.
+> **Warm-up:** Forecasts can start after six completed one-minute windows. Log Isolation Forest inference uses a 200-window warm-up by default; older small-window settings remain loadable for legacy fixtures and offline experiments. Forecasts become more useful as longer history accumulates.
 
 ## See detection in action
 
@@ -206,70 +206,79 @@ For local API development, use `DATABASE_URL=sqlite:///./state/intelligence.db`.
 
 ## Evaluation results
 
-### TraceBench anomaly detection
+### TraceBench anomaly detection — provisional
 
-Evaluated on **21 December 2026** using the supplied **HDFS TraceBench** dataset:
+**The earlier F1 0.8061 result has been withdrawn.** It used message-derived labels, a normal-only threshold, and overlapping duplicate vectors, so it is not valid evidence for the PRD target. The protocol-v2 report uses collection labels (`AN_`/`COM_` = failure, `NM_` = normal), identical-vector hash-group splits, and thresholds calibrated on validation normal tasks plus one failure family. Final test families never participate in threshold selection.
 
-- **226,767 normal traces** and **29,817 failure traces** available locally
-- **2,155 event features**
-- 12 normal scenarios and all 16 failure families sampled
-- 1,440 normal training tasks, 480 validation tasks, and 480 normal test tasks
-- 239 failure tasks from two completely unseen failure families: `AN_Sys_panicDN` and `COM_Mul_AA`
-- Thresholds selected only from normal validation scores, never from failure labels
+Five seeds (`20261221`–`20261225`) sampled six failure families and six normal scenarios per run, with at most 100 tasks per scenario. The table reports mean ± standard deviation for the calibrated threshold. **Metrics below are weighted to the collection task prior** (143,556 failures / 370,323 total tasks = 0.38765); each report also includes a separate `sampled` row with the actual sampled prior. These are bounded task-level experiments, not production claims.
 
-The raw event vectors were also verified against the supplied preprocessed vectors, including an unquoted-comma message case.
+| Model and features | Average precision | F1 | Recall | FPR | Recall @ 1% FPR | Recall @ 5% FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| Isolation Forest, event distribution | 0.5946 ± 0.1518 | 0.6299 ± 0.0671 | 0.8826 ± 0.0801 | 0.5872 ± 0.1060 | 0.1191 ± 0.1920 | 0.2003 ± 0.1634 |
+| PCA reconstruction, log-scaled counts | 0.6112 ± 0.1908 | 0.5367 ± 0.1113 | 0.7688 ± 0.1378 | 0.7240 ± 0.2649 | 0.3414 ± 0.1806 | 0.3548 ± 0.1935 |
+| Isolation Forest, log-scaled counts | 0.5000 ± 0.1361 | 0.5894 ± 0.0503 | 0.8129 ± 0.1076 | 0.6102 ± 0.2038 | 0.0323 ± 0.0457 | 0.1137 ± 0.1807 |
+| PCA reconstruction, event distribution | 0.5483 ± 0.1700 | 0.5338 ± 0.0788 | 0.8414 ± 0.0991 | 0.8467 ± 0.1913 | 0.2690 ± 0.1658 | 0.3228 ± 0.1735 |
 
-| Model and features | Precision | Recall | F1 | False-positive rate |
+The committed report includes the normal-only 95th-percentile baseline, threshold rule and values, duplicate-vector diagnostics, per-collection error-description shares, and all five individual runs. **The PRD's experimental log F1 target is not established by these results.**
+
+### BGL window evaluation — provisional
+
+Five seeds on a bounded 1,000,000-line BGL prefix use 100-line windows, a chronological 40/20/40 split, and a train-only Drain3 snapshot. The test block contains 3,898 normal and 102 failure windows; the sampled failure prior is 0.0255 and the bounded prefix prior is 0.2673. The table below is weighted to that prefix prior and includes AP, F1, and recall-budget metrics.
+
+| Model and features | Average precision | F1 | Recall @ 1% FPR | Recall @ 5% FPR |
 |---|---:|---:|---:|---:|
-| **Isolation Forest, log-scaled counts** | **0.8409** | **0.7741** | **0.8061** | **0.0729** |
-| PCA reconstruction, log-scaled counts | 0.8444 | 0.4770 | 0.6096 | 0.0438 |
-| Isolation Forest, event distribution | 0.1364 | 0.0126 | 0.0230 | 0.0396 |
-| PCA reconstruction, event distribution | 0.4468 | 0.0879 | 0.1469 | 0.0542 |
+| Static error-count baseline | 0.7131 ± 0.0000 | 0.6184 ± 0.0000 | 0.3039 ± 0.0000 | 0.7157 ± 0.0000 |
+| PCA reconstruction, base + transitions | 0.7092 ± 0.0000 | 0.5390 ± 0.0000 | 0.5098 ± 0.0000 | 0.5392 ± 0.0000 |
+| PCA reconstruction, base | 0.5996 ± 0.0000 | 0.6058 ± 0.0000 | 0.2157 ± 0.0000 | 0.2157 ± 0.0000 |
+| Isolation Forest, base | 0.3631 ± 0.0048 | 0.5035 ± 0.0038 | 0.2098 ± 0.0159 | 0.2098 ± 0.0159 |
+| Isolation Forest, base + transitions | 0.4491 ± 0.0524 | 0.5691 ± 0.0113 | 0.1941 ± 0.0096 | 0.2039 ± 0.0096 |
 
-**Best split result: F1 0.8061.** This exceeds the experimental 0.80 target on this particular held-out split, but is **not a general production-performance claim**.
+The chronological BGL distribution is non-stationary; this split is not i.i.d. Results do not establish the PRD log F1 target. Full protocol fields, hashes, and per-seed runs are committed under `docs/reports/`.
 
-Detection varied substantially by family:
+### Correlation benchmark
 
-| Held-out family | Tasks | Detection rate with log-scaled Isolation Forest |
-|---|---:|---:|
-| `AN_Sys_panicDN` | 39 | 2.56% |
-| `COM_Mul_AA` | 200 | 92.00% |
+The ten configured scenarios were replayed five times each with jittered timestamps. Baseline top-1 probable-cause accuracy was **1.0**, configured-signal anomaly recall **0.9333**, duplicate-incident rate **0.30**, and exactly-one-target-incident rate **0.70**. One-at-a-time ±0.15 weight perturbations reduced top-1 accuracy to **0.80** for timing −0.15, dependency +0.15, and signal-diversity −0.15; duplicate rate stayed at **0.30**. This is an **offline replay**, not a live stack reset/injection benchmark. The weights are therefore not claimed to be universally robust, and the PRD grouping target remains unproven.
 
-Other evaluation splits produced lower scores, including **F1 0.753** on one four-family run and near-zero scores on some unseen failure families. Model and feature choices therefore need evaluation across multiple failure families—not selection from a single favorable result. The older bounded **F1 0.0** result is also retained as a negative finding rather than hidden.
+### Forecast intervals and threshold provenance
+
+The rolling-origin split-conformal backtest (15-step horizon, 16 test origins) reported **0.98125 marginal coverage** at nominal 0.95 and mean interval width **10.1419**; per-horizon coverage is committed in the report. Injected incidents left the band almost always (coverage **0.01042**), as expected because conformal coverage applies to ordinary exchangeable traffic, not injected faults. The longer 144-point holdout coverage was **0.92361** for Seasonal Naive and ETS. The synthetic metric threshold was calibrated on a separate calibration block: **0.7330804636538342**, with held-out F1 **0.8889**. Its source and split are recorded in `config/services.yaml` and the model records.
 
 ### Verification status
 
-- **167 offline tests passed**, with three optional integration skips
-- **All three live Prometheus integration tests passed separately**
-- Ruff, Python compilation, Compose validation, and deployment smoke checks passed
-- Real PostgreSQL checkout persistence, failure recovery, and incident detection verified
+- Offline pytest, Ruff, Python compilation, and `ty check src tests` passed in the final verification run
+- Three live Prometheus integration tests are opt-in and require a running Compose deployment
+- Compose validation and rebuilt deployment smoke checks passed, including `--require-ml`
+- All three live Prometheus integration tests passed against the rebuilt stack
+- A controlled SIM-03 run produced the expected log and metric anomalies; the live grouping result is provisional and recorded in `docs/reports/live-verification.json`
 
 ### Reproduce the evaluation
 
-Run the synthetic baselines and the scenario-aware TraceBench evaluation:
+Run the synthetic baselines and the protocol-v2 evaluations:
 
 ```bash
-# Synthetic forecasting, detection, and correlation
+# Synthetic forecasting, detection, conformal intervals, and correlation
 python -m predictive_observability.evaluation \
-  --output reports/synthetic-evaluation.json
+  --output docs/reports/synthetic-evaluation.json
 
-# All-family held-out TraceBench evaluation
+# Five family assignments and five model seeds
 python scripts/evaluate_tracebench_scenarios.py \
-  --scenarios 16 \
-  --normal-scenarios 12 \
-  --max-tasks 200 \
-  --output reports/tracebench-all-families-evaluation.json
+  --scenarios 6 --normal-scenarios 6 --max-tasks 100 --seeds 5 \
+  --output docs/reports/tracebench-protocol-v2.json
+
+# Checksum-verified BGL acquisition, then five model seeds
+python scripts/fetch_datasets.py bgl-full --data-dir data
+python scripts/evaluate_bgl.py --max-lines 1000000 --seeds 5 \
+  --output docs/reports/bgl-evaluation.json
+
+# Ten scenarios x five repeats, plus +/-0.15 weight sensitivity
+python scripts/benchmark_correlation.py --repeats 5 \
+  --output docs/reports/correlation-benchmark.json \
+  --sensitivity-output docs/reports/correlation-sensitivity.json
 ```
 
-The generated report is saved to:
+The machine-readable reports are committed under `docs/reports/`. The TraceBench event dictionary and task-ID collections are required for the task-level run; the local raw scenario CSVs are excluded from Git because of their size. BGL can be fetched with one checksum-verified command. See [dataset management](docs/datasets.md) and the [claim protocol](docs/testing.md#claim-protocol) for acquisition and interpretation.
 
-```text
-reports/tracebench-all-families-evaluation.json
-```
-
-Detailed methods, additional splits, and limitations are in [evaluation results](docs/evaluation-results.md) and [ML research](docs/ml-research.md).
-
-The approximately **5 GB local dataset is intentionally excluded from Git**. See [dataset management](docs/datasets.md) for acquisition and evaluation guidance. JSON reports are ignored by Git and should be preserved with any published evaluation claims.
+Detailed methods and historical results are in [evaluation results](docs/evaluation-results.md) and [ML research](docs/ml-research.md). No production F1, forecast-accuracy, or incident-grouping target is claimed from the provisional experiments above.
 
 ## Configuration and operations
 

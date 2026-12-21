@@ -1,0 +1,44 @@
+{
+  "verified_at": "2026-12-21T22:21:00Z",
+  "deployment": {
+    "command": "docker compose --env-file .env up --build -d",
+    "services_healthy": true,
+    "compose_validation": "passed"
+  },
+  "offline": {
+    "pytest": "passed",
+    "ruff": "passed",
+    "ty_check_src_tests": "passed",
+    "compileall": "passed"
+  },
+  "smoke": {
+    "basic": "passed",
+    "require_ml": "passed",
+    "model_count": 50,
+    "forecast_rows_at_smoke": 27230
+  },
+  "prometheus_integration": {
+    "command": "PHASE1_PROMETHEUS_URL=http://localhost:9090 pytest tests/test_metric_pipeline_integration.py -q",
+    "status": "passed",
+    "tests": 3
+  },
+  "live_simulation": {
+    "scenario": "SIM-03",
+    "service": "payment-service",
+    "injected_at": "2026-12-21T22:17:46.689244Z",
+    "stopped_at": "2026-12-21T22:20:44.739320Z",
+    "log_anomalies": true,
+    "expected_metrics": {
+      "active_connections_forecast_deviation": "2026-12-21T22:19:00Z",
+      "http_error_rate_percent_forecast_deviation": "2026-12-21T22:19:00Z"
+    },
+    "incident_created": true,
+    "probable_cause": "payment-service:http_error_rate_percent_forecast_deviation",
+    "incident_grouping_evidence": "provisional; full ten-scenario live benchmark still required"
+  },
+  "limitations": [
+    "The initial incident formed before the expected metric anomalies arrived; the validation script now supports --require-metrics to wait for both signal types.",
+    "One controlled scenario is not a ten-scenario, five-repeat live benchmark and does not establish the PRD grouping target.",
+    "Performance and calibration claims remain provisional until the full claim protocol is satisfied."
+  ]
+}

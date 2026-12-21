@@ -234,7 +234,7 @@ def test_probable_cause_ranking_is_explainable(base_time):
         make_event("api", "api-gateway", "logs", base_time + timedelta(minutes=1)),
     ]
     cause, confidence, ranking = rank_probable_cause(events, DEPENDENCIES)
-    assert cause.startswith("database:")
+    assert cause is not None and cause.startswith("database:")
     assert ranking[0]["dependent_service_reach"] >= 1
     assert confidence < 1
 

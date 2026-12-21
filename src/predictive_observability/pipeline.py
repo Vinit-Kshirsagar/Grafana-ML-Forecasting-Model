@@ -91,6 +91,7 @@ class IntelligencePipeline:
             settings.model_dir,
             config.processing.log_contamination,
             config.processing.log_anomaly_threshold,
+            threshold_provenance=config.processing.log_threshold_provenance,
         )
         self.correlation = CorrelationEngine(
             repository,
@@ -134,6 +135,14 @@ class IntelligencePipeline:
                 )
                 parsed = extractor.parse(service_records)
                 if service_records:
+                    stats = extractor.stats()
+                    logger.info(
+                        "Drain3 templates service=%s clusters=%d cap_hit_nodes=%d max_children=%d",
+                        service,
+                        stats["cluster_count"],
+                        stats["cap_hit_nodes"],
+                        stats["max_children"],
+                    )
                     try:
                         extractor.save_snapshot(history_start=start)
                     except Exception:
@@ -402,6 +411,8 @@ class IntelligencePipeline:
             min_selection_samples=processing.forecast_min_selection_samples,
             arima_orders=metric_config.arima_orders,
             observed=observed[training],
+            anomaly_threshold=processing.metric_anomaly_threshold,
+            threshold_provenance=processing.metric_threshold_provenance,
         )
         forecasts = make_forecast_points(
             model,

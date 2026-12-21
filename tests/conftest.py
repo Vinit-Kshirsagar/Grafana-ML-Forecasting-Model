@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Literal, cast
 
 import pytest
 
@@ -30,14 +31,14 @@ def make_event(
     timestamp = timestamp or datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
     return AnomalyEvent(
         event_id=event_id,
-        source=source,
+        source=cast(Literal["logs", "metrics"], source),
         detector="test-detector",
         service=service,
         anomaly_type=anomaly_type,
         timestamp=timestamp,
         window_start=timestamp - timedelta(minutes=1),
         window_end=timestamp,
-        severity=severity,
+        severity=cast(Literal["informational", "low", "medium", "high", "critical"], severity),
         score=score,
         evidence={"actual": 90, "predicted": 40},
     )

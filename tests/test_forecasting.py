@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock
 
 import numpy as np
@@ -15,6 +16,7 @@ from predictive_observability.forecasting import (
     make_forecast_points,
     preprocess_metric_points,
     regression_metrics,
+    with_split_conformal,
 )
 
 
@@ -118,6 +120,27 @@ def test_seasonal_naive_repeats_season_and_produces_ordered_intervals():
     assert np.all(upper >= predicted)
 
 
+def test_split_conformal_uses_out_of_sample_horizon_scores():
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    index = np.arange(120)
+    values = 20 + 3 * np.sin(2 * np.pi * index / 12)
+    timestamps = [start + timedelta(minutes=i) for i in range(len(values))]
+    model = with_split_conformal(
+        SeasonalNaiveForecaster(12).fit(values, timestamps),
+        values,
+        timestamps,
+        calibration_size=36,
+        horizon=6,
+        confidence=0.95,
+    )
+    predicted, lower, upper = model.predict(6)
+    assert model.calibration["method"] == "split_conformal"
+    assert len(model.calibration["horizon_widths"]) == 6
+    assert model.calibration["calibration_score_count"]["6"] >= 3
+    assert np.all(lower <= predicted)
+    assert np.all(upper >= predicted)
+
+
 def test_ets_and_arima_generate_finite_forecasts():
     index = np.arange(48)
     values = 10 + index * 0.1 + np.sin(index / 3)
@@ -158,9 +181,15 @@ def test_model_manager_validates_and_persists_candidate(repository, tmp_path):
         seasonal_period=4,
         confidence=0.95,
         validation_horizon=5,
+        anomaly_threshold=0.7330804636538342,
+        threshold_provenance={"source": "test"},
     )
     assert model.name in {"ets", "seasonal_naive"}
     assert set(info.evaluation["candidates"]) == {"ets", "seasonal_naive"}
+    assert info.evaluation["test_score"] is not None
+    assert info.evaluation["test_score"]["observations"] == 5
+    assert info.configuration["anomaly_threshold"] == 0.7330804636538342
+    assert info.configuration["threshold_provenance"] == {"source": "test"}
     assert repository.get_model(info.model_key).version == info.version
     artifact_directory = tmp_path / "forecasts" / "payment-service" / "cpu"
     assert (artifact_directory / f"{info.version}.joblib").exists()
@@ -174,6 +203,8 @@ def test_model_manager_validates_and_persists_candidate(repository, tmp_path):
         seasonal_period=4,
         confidence=0.95,
         validation_horizon=5,
+        anomaly_threshold=0.7330804636538342,
+        threshold_provenance={"source": "test"},
     )
     assert repeated.version == info.version
     assert len(list(artifact_directory.glob("*.joblib"))) == 1
@@ -188,7 +219,7 @@ def test_model_selection_refreshes_once_and_reuses_identical_fit(repository, tmp
     manager = ModelManager(repository, tmp_path, retraining_hours=1)
     fit = Mock(wraps=manager._fit)
     monkeypatch.setattr(manager, "_fit", fit)
-    options = {"seasonal_period": 4, "confidence": 0.95, "validation_horizon": 5}
+    options: dict[str, Any] = {"seasonal_period": 4, "confidence": 0.95, "validation_horizon": 5}
     _, first = manager.get_or_train("service", "cpu", "ets", values, timestamps, **options)
     assert first.configuration["selected_at"] == start.isoformat()
     assert fit.call_count == 3

@@ -50,7 +50,9 @@ def preprocess_metric_points(
     samples = pd.Series([point.value for point in points], index=timestamps, dtype=float)
     if aggregation == "last":
         samples = samples.sort_index(kind="stable")
-    buckets = samples.groupby(samples.index.floor(frequency))
+    buckets = samples.groupby(
+        pd.DatetimeIndex(samples.index).floor(frequency)  # ty: ignore[missing-attribute]
+    )
     percentiles = {"p50": 0.50, "p90": 0.90, "p95": 0.95, "p99": 0.99}
     if aggregation in percentiles:
         values = buckets.quantile(percentiles[aggregation])
@@ -60,6 +62,8 @@ def preprocess_metric_points(
     if start is not None and end is not None:
         first = pd.Timestamp(ensure_utc(start))
         stop = pd.Timestamp(ensure_utc(end))
+        if not isinstance(first, pd.Timestamp) or not isinstance(stop, pd.Timestamp):
+            raise ValueError("Metric preprocessing requires finite UTC bounds")
         if stop < first or first != first.floor(frequency) or stop != stop.floor(frequency):
             raise ValueError("Metric preprocessing requires ordered, bucket-aligned bounds")
         bucket_count = (stop - first).to_pytimedelta() // timedelta(seconds=interval_seconds)
@@ -91,6 +95,10 @@ def preprocess_metric_points(
 class BaseForecaster(ABC):
     name = "base"
 
+    @property
+    def calibration(self) -> dict[str, Any]:
+        return {"method": "heuristic"}
+
     def __init__(self, confidence: float = 0.95):
         self.confidence = confidence
         self.values = np.asarray([])
@@ -116,6 +124,94 @@ class BaseForecaster(ABC):
         steps = np.sqrt(np.arange(1, horizon + 1))
         margin = z_value * self.residual_scale * steps
         return predicted, predicted - margin, predicted + margin
+
+
+class SplitConformalForecaster(BaseForecaster):
+    """A fitted forecaster with horizon-specific split-conformal intervals."""
+
+    def __init__(
+        self,
+        model: BaseForecaster,
+        calibration_values: np.ndarray,
+        calibration_timestamps: list[datetime],
+        confidence: float = 0.95,
+    ):
+        super().__init__(confidence)
+        self.name = model.name
+        self.model = model
+        self.calibration_values = np.asarray(calibration_values, dtype=float)
+        self.calibration_timestamps = calibration_timestamps
+        self.confidence = confidence
+        self._calibration_scores: dict[int, np.ndarray] | None = None
+        self._horizon_widths: np.ndarray | None = None
+        if len(self.calibration_values) < 3:
+            raise InsufficientDataError("Conformal calibration needs at least three observations")
+        self._fit_calibration()
+
+    def _fit_calibration(self) -> None:
+        if len(self.calibration_timestamps) != len(self.calibration_values):
+            raise ValueError("Conformal calibration values and timestamps must be aligned")
+        if not np.isfinite(self.calibration_values).all():
+            raise ValueError("Conformal calibration values must be finite")
+        self.values = self.model.values
+        self.last_timestamp = self.model.last_timestamp
+        self.residual_scale = self.model.residual_scale
+
+    def set_calibration_scores(self, scores: dict[int, list[float]]) -> None:
+        """Set out-of-sample, horizon-indexed nonconformity scores."""
+        if not scores or min(scores) < 1:
+            raise ValueError("Calibration scores require positive forecast horizons")
+        maximum = max(scores)
+        widths = np.empty(maximum, dtype=float)
+        counts = {}
+        normalized: dict[int, np.ndarray] = {}
+        for horizon in range(1, maximum + 1):
+            values = np.asarray(scores.get(horizon, []), dtype=float)
+            if not len(values) or not np.isfinite(values).all():
+                raise ValueError(f"No finite calibration scores for horizon {horizon}")
+            values = np.sort(values)
+            # Split-conformal order statistic, saturated at the largest score.
+            rank = min(len(values), math.ceil((len(values) + 1) * self.confidence))
+            widths[horizon - 1] = float(values[rank - 1])
+            counts[str(horizon)] = len(values)
+            normalized[horizon] = values
+        self._calibration_scores = normalized
+        self._horizon_widths = widths
+        self._calibration_counts = counts
+
+    def point_forecast(self, horizon: int) -> np.ndarray:
+        return self.model.point_forecast(horizon)
+
+    def predict(self, horizon: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        predicted = np.asarray(self.point_forecast(horizon), dtype=float)
+        if self._horizon_widths is None:
+            raise RuntimeError("Conformal calibration was not fitted")
+        widths = np.asarray(
+            [
+                self._horizon_widths[min(index, len(self._horizon_widths) - 1)]
+                for index in range(horizon)
+            ]
+        )
+        return predicted, predicted - widths, predicted + widths
+
+    @property
+    def calibration(self) -> dict[str, Any]:
+        return {
+            "method": "split_conformal",
+            "confidence": self.confidence,
+            "calibration_observations": len(self.calibration_values),
+            "calibration_start": self.calibration_timestamps[0].isoformat(),
+            "calibration_end": self.calibration_timestamps[-1].isoformat(),
+            "calibration_scores_by_horizon": {
+                str(horizon): values.tolist()
+                for horizon, values in (self._calibration_scores or {}).items()
+            },
+            "calibration_score_count": getattr(self, "_calibration_counts", {}),
+            "horizon_widths": self._horizon_widths.tolist()
+            if self._horizon_widths is not None
+            else [],
+            "exchangeability_limit": "Coverage is for ordinary traffic, not injected faults",
+        }
 
 
 class SeasonalNaiveForecaster(BaseForecaster):
@@ -182,6 +278,10 @@ class ETSForecaster(BaseForecaster):
 class ARIMAForecaster(BaseForecaster):
     name = "arima"
 
+    @property
+    def calibration(self) -> dict[str, Any]:
+        return {"method": "native_arima", "confidence": self.confidence}
+
     def __init__(self, order: tuple[int, int, int] = (1, 1, 1), confidence: float = 0.95):
         super().__init__(confidence)
         self.order = order
@@ -233,6 +333,80 @@ def create_forecaster(
     if algorithm == "arima":
         return ARIMAForecaster(order=arima_order, confidence=confidence)
     raise ValueError(f"Unsupported forecaster: {algorithm}")
+
+
+def with_split_conformal(
+    model: BaseForecaster,
+    values: np.ndarray,
+    timestamps: list[datetime],
+    *,
+    calibration_size: int = 30,
+    horizon: int = 15,
+    confidence: float = 0.95,
+) -> BaseForecaster:
+    """Wrap a fitted model with rolling-origin, horizon-specific split-conformal bands.
+
+    Calibration origins are in the most recent suffix. Each origin's model sees
+    only observations before that origin. The final wrapped model is still fit on
+    all supplied observations; the calibration scores are never computed from
+    fitted values of that final model.
+    """
+    if isinstance(model, ARIMAForecaster):
+        return model
+    if len(values) < 6 or len(timestamps) != len(values):
+        return model
+    seasonal_period = max(2, int(getattr(model, "seasonal_period", 60)))
+    calibration_size = min(
+        max(3, calibration_size, 2 * seasonal_period, horizon + 2 * seasonal_period),
+        len(values) - 3,
+    )
+    calibration_values = values[-calibration_size:]
+    calibration_timestamps = timestamps[-calibration_size:]
+    training_window = min(len(values), max(2 * seasonal_period, 240))
+    if training_window < len(values):
+        model = create_forecaster(
+            model.name,
+            seasonal_period=seasonal_period,
+            confidence=confidence,
+            arima_order=getattr(model, "order", (1, 1, 1)),
+        ).fit(values[-training_window:], timestamps[-training_window:])
+    wrapped = SplitConformalForecaster(
+        model,
+        calibration_values,
+        calibration_timestamps,
+        confidence,
+    )
+    scores: dict[int, list[float]] = {step: [] for step in range(1, horizon + 1)}
+    origin_candidates = list(
+        range(max(3, len(values) - calibration_size), len(values) - horizon + 1)
+    )
+    if len(origin_candidates) > 24:
+        indices = np.linspace(0, len(origin_candidates) - 1, 24, dtype=int)
+        origin_candidates = [origin_candidates[index] for index in indices]
+    for origin in origin_candidates:
+        try:
+            calibration_model = create_forecaster(
+                model.name,
+                seasonal_period=getattr(model, "seasonal_period", 60),
+                confidence=confidence,
+                arima_order=getattr(model, "order", (1, 1, 1)),
+            ).fit(
+                values[max(0, origin - training_window) : origin],
+                timestamps[max(0, origin - training_window) : origin],
+            )
+            predicted = calibration_model.point_forecast(horizon)
+            for step in range(1, horizon + 1):
+                scores[step].append(float(abs(values[origin + step - 1] - predicted[step - 1])))
+        except Exception:
+            logger.warning("Skipping failed conformal calibration origin %d", origin, exc_info=True)
+    available = {step: values for step, values in scores.items() if values}
+    if len(origin_candidates) < 3 or any(
+        len(available.get(step, [])) < 3 for step in range(1, horizon + 1)
+    ):
+        logger.warning("Insufficient rolling-origin scores; retaining heuristic intervals")
+        return model
+    wrapped.set_calibration_scores(available)
+    return wrapped
 
 
 def regression_metrics(
@@ -333,6 +507,8 @@ class ModelManager:
         min_selection_samples: int = 30,
         arima_orders: tuple[ARIMAOrder, ...] = DEFAULT_ARIMA_ORDERS,
         observed: np.ndarray | None = None,
+        anomaly_threshold: float | None = None,
+        threshold_provenance: dict[str, Any] | None = None,
     ) -> tuple[BaseForecaster, ModelInfo]:
         if len(values) != len(timestamps) or len(values) < 3 or not np.isfinite(values).all():
             raise InsufficientDataError("Forecast training requires aligned, finite observations")
@@ -344,6 +520,8 @@ class ModelManager:
             "prediction_confidence": confidence,
             "validation_horizon": validation_horizon,
             "min_selection_samples": min_selection_samples,
+            "anomaly_threshold": anomaly_threshold,
+            "threshold_provenance": threshold_provenance or {},
             "arima_orders": (
                 [list(order) for order in arima_orders] if requested_algorithm == "arima" else []
             ),
@@ -371,9 +549,11 @@ class ModelManager:
 
         if selection_due:
             validation_size = max(2, min(validation_horizon, len(selection_values) // 4))
-            train_values = selection_values[:-validation_size]
-            validation_values = selection_values[-validation_size:]
-            train_timestamps = timestamps[selection_start:-validation_size]
+            test_size = validation_size
+            train_values = selection_values[: -2 * validation_size]
+            validation_values = selection_values[-2 * validation_size : -validation_size]
+            test_values = selection_values[-validation_size:]
+            train_timestamps = timestamps[selection_start : -2 * validation_size]
             candidates: dict[str, dict[str, Any]] = {}
             choices: dict[str, tuple[str, ARIMAOrder | None]] = {
                 "seasonal_naive": ("seasonal_naive", None),
@@ -396,10 +576,23 @@ class ModelManager:
                         seasonal_period,
                         confidence,
                     )
-                    predicted, lower, upper = finite_forecast(candidate, validation_size)
-                    candidates[candidate_name] = regression_metrics(
-                        validation_values, predicted, lower, upper
+                    predicted, lower, upper = finite_forecast(
+                        candidate, validation_size + test_size
                     )
+                    candidates[candidate_name] = {
+                        **regression_metrics(
+                            validation_values,
+                            predicted[:validation_size],
+                            lower[:validation_size],
+                            upper[:validation_size],
+                        ),
+                        "test": regression_metrics(
+                            test_values,
+                            predicted[validation_size:],
+                            lower[validation_size:],
+                            upper[validation_size:],
+                        ),
+                    }
                 except Exception as exc:
                     candidates[candidate_name] = {"error": str(exc), "rmse": None}
 
@@ -418,12 +611,15 @@ class ModelManager:
             algorithm, order = choices[winner]
             selected_at = now.isoformat()
             evaluation = {
-                "split": "chronological train/validation; no shuffling",
+                "split": "chronological train/validation/test; no shuffling",
                 "training_observations": len(train_values),
                 "validation_observations": validation_size,
+                "test_observations": test_size,
                 "candidates": candidates,
-                "promotion_rule": "lowest holdout RMSE; ties prefer Seasonal Naive, then ETS",
+                "promotion_rule": "lowest validation RMSE; test block is held out from selection",
                 "selected_candidate": winner,
+                "selected_validation_score": candidates[winner],
+                "test_score": candidates[winner].get("test"),
             }
 
         training_digest = hashlib.sha256(np.ascontiguousarray(values, dtype=float).tobytes())
@@ -459,6 +655,13 @@ class ModelManager:
 
         try:
             model = self._fit(algorithm, order, values, timestamps, seasonal_period, confidence)
+            model = with_split_conformal(
+                model,
+                values,
+                timestamps,
+                calibration_size=max(3, min(30, len(values) // 3)),
+                confidence=confidence,
+            )
             finite_forecast(model, validation_horizon)
         except Exception:
             if algorithm == "seasonal_naive":
@@ -475,6 +678,13 @@ class ModelManager:
             version = model_version()
             artifact = artifact.with_name(f"{version}.joblib")
             model = self._fit(algorithm, order, values, timestamps, seasonal_period, confidence)
+            model = with_split_conformal(
+                model,
+                values,
+                timestamps,
+                calibration_size=max(3, min(30, len(values) // 3)),
+                confidence=confidence,
+            )
 
         artifact.parent.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile(dir=artifact.parent, suffix=".tmp", delete=False) as temp:
@@ -509,6 +719,11 @@ class ModelManager:
                 "arima_order": order,
                 "selected_at": selected_at,
                 "artifact_sha256": artifact_checksum,
+                "prediction_interval": getattr(
+                    model,
+                    "calibration",
+                    {"method": "native_arima" if algorithm == "arima" else "split_conformal"},
+                ),
             },
             evaluation=evaluation,
             artifact_path=str(artifact),

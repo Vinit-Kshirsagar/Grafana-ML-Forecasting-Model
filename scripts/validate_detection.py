@@ -27,6 +27,7 @@ def main() -> None:
     parser.add_argument("--service", default="payment-service")
     parser.add_argument("--duration", type=int, default=300)
     parser.add_argument("--wait", type=int, default=600)
+    parser.add_argument("--require-metrics", action="store_true")
     args = parser.parse_args()
 
     simulation = request_json(
@@ -48,6 +49,16 @@ def main() -> None:
         anomalies = request_json(f"{args.api}/api/v1/anomalies?{query}")["items"]
         latest_anomalies = anomalies
         if anomalies:
+            if args.require_metrics:
+                required_types = {
+                    "http_error_rate_percent_forecast_deviation",
+                    "active_connections_forecast_deviation",
+                }
+                if args.scenario == "SIM-03" and not required_types.issubset(
+                    {anomaly["anomaly_type"] for anomaly in latest_anomalies}
+                ):
+                    time.sleep(15)
+                    continue
             incident_response = request_json(f"{args.api}/api/v1/incidents?service={args.service}")
             matching = [
                 incident
@@ -60,6 +71,13 @@ def main() -> None:
                 assert detail["evidence"]
                 assert detail["anomalies"]
                 assert detail["recommendations"]
+                if args.require_metrics and args.scenario == "SIM-03":
+                    incident_types = {
+                        anomaly["anomaly_type"] for anomaly in detail["anomalies"]
+                    }
+                    assert required_types.issubset(incident_types), (
+                        f"Expected metric anomalies are absent from incident {incident_id}"
+                    )
                 print(json.dumps({"status": "passed", "incident": detail}, indent=2))
                 return
         time.sleep(15)

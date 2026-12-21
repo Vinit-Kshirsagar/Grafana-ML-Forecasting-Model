@@ -37,7 +37,7 @@ def test_provisioning_and_dashboards_are_valid():
 def test_metric_aggregation_defaults_to_mean_and_rejects_unsupported_operations():
     assert MetricConfig(query="demo").aggregation == "mean"
     with pytest.raises(ValidationError, match="aggregation"):
-        MetricConfig(query="demo", aggregation="average")
+        MetricConfig(query="demo", aggregation="average")  # ty: ignore[invalid-argument-type]
 
 
 def test_request_duration_dashboard_and_worker_use_the_same_query():

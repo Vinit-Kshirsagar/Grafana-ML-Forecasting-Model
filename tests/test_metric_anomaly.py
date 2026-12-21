@@ -36,6 +36,7 @@ def test_residual_detects_interval_violation_with_direction():
     event = residual_anomaly_event(
         result, criticality="critical", unhealthy_direction="high", aggregation_seconds=60
     )
+    assert event is not None
     assert event.evidence["actual"] == 90
     assert event.severity in {"high", "critical"}
 
@@ -90,6 +91,7 @@ def test_extreme_breach_can_alert_during_warmup_with_bounded_severity(
         aggregation_seconds=60,
         residual_history_count=history_count,
     )
+    assert event is not None
     assert event.severity == expected_severity
     assert event.evidence["warming_up"] == (history_count < 5)
 
@@ -201,6 +203,7 @@ def test_predictive_warning_is_separate_from_current_anomaly():
         degradation_threshold=90,
         aggregation_seconds=60,
     )
+    assert warning is not None
     assert warning.anomaly_type.startswith("predictive_")
     assert warning.evidence["category"] == "predictive_warning_not_current_anomaly"
     assert warning.evidence["latest_actual"] == 70

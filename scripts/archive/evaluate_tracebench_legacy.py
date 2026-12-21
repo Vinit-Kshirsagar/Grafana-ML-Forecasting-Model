@@ -1,8 +1,14 @@
-"""Bounded, reproducible Isolation Forest evaluation on preprocessed TraceBench vectors."""
+"""DEPRECATED: retained only to reproduce the repository's historical negative result.
+
+Do not use this script for new claims. Its nrows cap, file-order split, and
+message-derived failure labels do not meet the current evaluation protocol.
+Use scripts/evaluate_tracebench_scenarios.py instead.
+"""
 
 import argparse
 import hashlib
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +17,13 @@ from sklearn.ensemble import IsolationForest
 
 from predictive_observability.domain import utc_now
 from predictive_observability.evaluation import classification_metrics
+
+warnings.warn(
+    "This legacy evaluator is retained for historical reproduction only; "
+    "its protocol is biased and must not be used for new claims.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 def file_sha256(path: Path) -> str:

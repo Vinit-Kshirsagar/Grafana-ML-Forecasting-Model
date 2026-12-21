@@ -29,6 +29,7 @@ class LogRecord(BaseModel):
     trace_id: str | None = None
     request_id: str | None = None
     route: str | None = None
+    session_key: str | None = None
     raw_message: str
     labels: dict[str, str] = Field(default_factory=dict)
 

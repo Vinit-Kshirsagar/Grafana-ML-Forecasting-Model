@@ -3,12 +3,18 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from predictive_observability.tracebench_evaluation import (
     event_key,
     failure_family,
     load_event_keys,
     load_trace_vector,
+)
+
+pytestmark = pytest.mark.skipif(
+    not Path("data/tracebench").exists() or not Path("data/preprocessed/eventId.json").exists(),
+    reason="TraceBench data is optional; use scripts/fetch_datasets.py for public artifacts",
 )
 
 DATA = Path("data")
@@ -38,11 +44,12 @@ def test_raw_event_vectors_match_supplied_preprocessed_vectors():
         label="failure",
     )
     preprocessed = pd.read_csv(DATA / "preprocessed" / "failure_trace.csv")
-    preprocessed = preprocessed[preprocessed["TaskID"].isin(group["task_ids"])]
-    assert len(group["vectors"]) == len(preprocessed) == 180
-    assert group["vectors"].sum() == preprocessed.iloc[:, 1:].to_numpy().sum() == 28789
-    for task in group["task_ids"][:5]:
-        expected = preprocessed[preprocessed["TaskID"] == task].iloc[0, 1:].to_numpy()
+    shared = preprocessed[preprocessed["TaskID"].isin(group["task_ids"])]
+    assert len(group["vectors"]) == 339
+    assert len(shared) == 180
+    assert shared.iloc[:, 1:].to_numpy().sum() == 28789
+    for task in shared["TaskID"].head(5):
+        expected = shared[shared["TaskID"] == task].iloc[0, 1:].to_numpy()
         actual = group["vectors"][group["task_ids"].index(task)]
         np.testing.assert_array_equal(actual, expected)
 

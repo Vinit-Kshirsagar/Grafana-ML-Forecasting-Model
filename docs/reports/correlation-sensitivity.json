@@ -1,0 +1,90 @@
+{
+  "experiment_timestamp": "2026-12-21T22:12:09.952677+00:00",
+  "method": "one-at-a-time weight perturbation of +/- 0.15",
+  "rows": [
+    {
+      "variant": "baseline",
+      "weights": {
+        "timing": 0.45,
+        "dependency": 0.35,
+        "signal_diversity": 0.2
+      },
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    },
+    {
+      "variant": "timing_-0.15",
+      "weights": {
+        "timing": 0.30000000000000004,
+        "dependency": 0.35,
+        "signal_diversity": 0.2
+      },
+      "top1_accuracy": 0.8,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    },
+    {
+      "variant": "timing_+0.15",
+      "weights": {
+        "timing": 0.6,
+        "dependency": 0.35,
+        "signal_diversity": 0.2
+      },
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    },
+    {
+      "variant": "dependency_-0.15",
+      "weights": {
+        "timing": 0.45,
+        "dependency": 0.19999999999999998,
+        "signal_diversity": 0.2
+      },
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    },
+    {
+      "variant": "dependency_+0.15",
+      "weights": {
+        "timing": 0.45,
+        "dependency": 0.5,
+        "signal_diversity": 0.2
+      },
+      "top1_accuracy": 0.8,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    },
+    {
+      "variant": "signal_diversity_-0.15",
+      "weights": {
+        "timing": 0.45,
+        "dependency": 0.35,
+        "signal_diversity": 0.05000000000000002
+      },
+      "top1_accuracy": 0.8,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    },
+    {
+      "variant": "signal_diversity_+0.15",
+      "weights": {
+        "timing": 0.45,
+        "dependency": 0.35,
+        "signal_diversity": 0.35
+      },
+      "top1_accuracy": 1.0,
+      "anomaly_recall": 0.9333333333333335,
+      "duplicate_incident_rate": 0.3,
+      "exactly_one_target_incident_rate": 0.7
+    }
+  ]
+}

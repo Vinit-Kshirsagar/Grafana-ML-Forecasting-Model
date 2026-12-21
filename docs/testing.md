@@ -6,6 +6,7 @@
 pytest
 ruff check .
 python -m compileall -q src tests scripts
+ty check src tests
 python scripts/generate_dashboards.py
 docker compose --env-file .env.example config --quiet
 ```
@@ -40,6 +41,21 @@ For an automated controlled detection check after warm-up, run `python scripts/v
 
 For reproducible metrics, use simulation start/end and ground-truth labels in `simulation_runs`. Compare static thresholds, independent anomaly detection, and the combined correlated system. Detection latency is measured from telemetry becoming queryable to anomaly `created_at`, not from the user injection request alone.
 
+## Claim protocol
+
+A performance number may be presented as a supported claim only when the following evidence is present. Otherwise it must be labelled **provisional** and must not be described as meeting a production target.
+
+1. **Two datasets and two label units.** TraceBench task-level and BGL 100-line window-level reports are generated independently. Each report records its label rule and unit.
+2. **No label leakage.** TraceBench labels come only from `AN_`/`COM_` and `NM_` collection names. BGL labels come only from the supplied `Label` field. Message content and error-description share are features/diagnostics, never the class label.
+3. **Separated fitting, calibration, and testing.** TraceBench keeps identical normal vectors in one hash-group split, uses one failure family for threshold calibration, and excludes that family from final testing. BGL uses chronological train/calibration/test blocks. Test data never updates Drain3 or selects a threshold.
+4. **Chronological evidence.** BGL uses a chronological 40/20/40 split and forecasting uses rolling-origin backtests. TraceBench has no chronological task timestamps, so its split is explicitly non-chronological.
+5. **Five seeds and variability.** Five family assignments/model seeds are reported as mean and standard deviation, with individual runs retained. Five BGL model seeds share one train-only template preparation pass.
+6. **Complete metric set.** Every headline table includes average precision, F1, recall at 1% and 5% FPR, class prior, natural-prior and sampled-prior results, and the cheap baselines in the same protocol.
+7. **Reproducibility fields.** Reports include source hashes, seeds, row caps, family assignments, split sizes, threshold rule/value, model settings, timestamp, and limitations. Claim artifacts are committed under `docs/reports/`.
+8. **Live-system evidence.** For metric detection and incident-grouping claims, run controlled live-stack scenarios with ground-truth records and report per-scenario recall, top-1 accuracy, duplicate rate, and latency. The current ten-scenario benchmark is an offline replay and does not satisfy this live requirement.
+
+The historical F1 0.8061 TraceBench result fails this protocol and has been withdrawn. The current dataset and correlation results are provisional; they do not establish the PRD's log F1, metric F1, or incident-grouping targets.
+
 ## Research reports
 
-Generated reports are ignored by Git except `reports/.gitkeep`; preserve them as release/evaluation artifacts when needed. See `docs/ml-research.md` for commands and interpretation. No fixed F1 target should be reported as passed without inspecting the generated report and its dataset limitations.
+Committed reports live under `docs/reports/`; ordinary generated files under `reports/` remain ignored. See `docs/ml-research.md` for commands and interpretation. No fixed F1 target should be reported as passed without inspecting the generated report and its dataset limitations.

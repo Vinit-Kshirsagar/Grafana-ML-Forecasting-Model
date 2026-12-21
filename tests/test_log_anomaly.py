@@ -97,3 +97,8 @@ def test_isolation_forest_training_scoring_and_persistence(tmp_path):
     loaded = IsolationForestLogDetector.load(path)
     assert loaded.score(pd.Series(feature_row(errors=1))) == pytest.approx(normal_score)
     assert loaded.version == model.version
+    batch = loaded.score_many(history.head(8))
+    assert batch.shape == (8,)
+    np.testing.assert_allclose(
+        batch, [loaded.score(row) for _, row in history.head(8).iterrows()]
+    )

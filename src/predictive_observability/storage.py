@@ -1,13 +1,14 @@
 import hashlib
-from collections.abc import Iterable
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, Literal, cast
 from uuid import uuid4
 
 from sqlalchemy import (
     JSON,
     Boolean,
+    CursorResult,
     DateTime,
     Float,
     ForeignKey,
@@ -218,7 +219,7 @@ class Database:
             return False
 
     @contextmanager
-    def session(self) -> Iterable[Session]:
+    def session(self) -> Generator[Session]:
         with self.sessions() as session:
             yield session
 
@@ -236,14 +237,17 @@ class IntelligenceRepository:
         return AnomalyEvent(
             event_id=record.event_id,
             dedup_key=record.dedup_key,
-            source=record.source,
+            source=cast(Literal["logs", "metrics"], record.source),
             detector=record.detector,
             service=record.service,
             anomaly_type=record.anomaly_type,
             timestamp=ensure_utc(record.timestamp),
             window_start=ensure_utc(record.window_start),
             window_end=ensure_utc(record.window_end),
-            severity=record.severity,
+            severity=cast(
+                Literal["informational", "low", "medium", "high", "critical"],
+                record.severity,
+            ),
             score=record.score,
             model_version=record.model_version,
             evidence=record.evidence or {},
@@ -255,8 +259,11 @@ class IntelligenceRepository:
         return Incident(
             incident_id=record.incident_id,
             title=record.title,
-            severity=record.severity,
-            status=record.status,
+            severity=cast(
+                Literal["informational", "low", "medium", "high", "critical"],
+                record.severity,
+            ),
+            status=cast(Literal["open", "investigating", "resolved", "closed"], record.status),
             first_seen=ensure_utc(record.first_seen),
             last_seen=ensure_utc(record.last_seen),
             affected_services=record.affected_services or [],
@@ -361,7 +368,7 @@ class IntelligenceRepository:
                 residual=item.residual,
                 score=item.score,
                 is_anomaly=item.is_anomaly,
-                direction=item.direction,
+                direction=cast(Literal["high", "low", "within"], item.direction),
                 model_version=item.model_version,
             )
             for item in reversed(records)
@@ -497,7 +504,7 @@ class IntelligenceRepository:
                         IncidentRecord.status.in_(_CORRELATABLE_INCIDENT_STATUSES),
                         IncidentRecord.updated_at == expected_updated_at,
                     )
-                if session.execute(update_incident).rowcount != 1:
+                if cast(CursorResult[Any], session.execute(update_incident)).rowcount != 1:
                     return False
             else:
                 if correlating and not is_new:
@@ -530,7 +537,7 @@ class IntelligenceRepository:
                     )
                     .values(incident_id=incident.incident_id)
                 )
-                if claimed.rowcount != len(expected):
+                if cast(CursorResult[Any], claimed).rowcount != len(expected):
                     return False
             session.commit()
             return True

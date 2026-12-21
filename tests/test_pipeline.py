@@ -40,9 +40,11 @@ def pipeline(repository, tmp_path):
     config = load_config("config/services.yaml")
     config.services = {SERVICE: config.services[SERVICE]}
     config.metrics = {METRIC: config.metrics[METRIC]}
+    # Legacy log fixtures predate the 200-window production default.
+    config.processing.min_log_windows = 6
     settings = Settings(model_dir=tmp_path / "models", state_dir=tmp_path / "state")
     pipeline = IntelligencePipeline(settings, config, repository)
-    pipeline.prometheus = FakePrometheus()
+    pipeline.prometheus = FakePrometheus()  # ty: ignore[invalid-assignment]
     return pipeline
 
 
@@ -533,7 +535,20 @@ def test_log_worker_waits_for_five_historical_windows_with_legacy_configuration(
 
     assert pipeline.config.processing.min_log_windows == 5
     assert pipeline.run_log_pipeline(BOUNDARY)["successful_services"] == 1
-    IsolationForestLogDetector.fit.assert_not_called()
+    IsolationForestLogDetector.fit.assert_not_called()  # ty: ignore[missing-attribute]
+    assert repository.get_model(f"logs:{SERVICE}:isolation_forest") is None
+
+
+def test_log_worker_defaults_to_200_historical_windows(pipeline, repository, monkeypatch):
+    pipeline.config.processing = ProcessingConfig()
+    monkeypatch.setattr(pipeline.loki, "query_logs", lambda *_: _log_records(history_windows=199))
+    monkeypatch.setattr(
+        IsolationForestLogDetector, "fit", Mock(side_effect=AssertionError("still warming up"))
+    )
+
+    assert pipeline.config.processing.min_log_windows == 200
+    assert pipeline.run_log_pipeline(BOUNDARY)["successful_services"] == 1
+    IsolationForestLogDetector.fit.assert_not_called()  # ty: ignore[missing-attribute]
     assert repository.get_model(f"logs:{SERVICE}:isolation_forest") is None
 
 

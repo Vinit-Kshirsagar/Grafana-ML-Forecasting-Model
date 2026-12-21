@@ -70,7 +70,7 @@ class PostgresCheckoutStore:
 
     def ensure_schema(self) -> None:
         with psycopg.connect(self.dsn, connect_timeout=3) as connection:
-            connection.execute(_SCHEMA[self.table])
+            connection.execute(_SCHEMA[self.table])  # ty: ignore[no-matching-overload]
 
     def ping(self) -> bool:
         try:

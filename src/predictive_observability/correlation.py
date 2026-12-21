@@ -153,11 +153,17 @@ def _dependent_reach(service: str, dependencies: dict[str, set[str]]) -> int:
 
 
 def rank_probable_cause(
-    events: list[AnomalyEvent], dependencies: dict[str, set[str]]
+    events: list[AnomalyEvent],
+    dependencies: dict[str, set[str]],
+    *,
+    weights: tuple[float, float, float] = (0.45, 0.35, 0.20),
 ) -> tuple[str | None, float, list[dict[str, Any]]]:
     """Explainable heuristic ranking; confidence is not a calibrated probability."""
     if not events:
         return None, 0.0, []
+    if len(weights) != 3 or any(weight < 0 for weight in weights):
+        raise ValueError("Probable-cause weights must be three non-negative numbers")
+    timing_weight, dependency_weight, diversity_weight = weights
     first_seen = min(item.timestamp for item in events)
     last_seen = max(item.timestamp for item in events)
     duration = max((last_seen - first_seen).total_seconds(), 1.0)
@@ -166,14 +172,18 @@ def rank_probable_cause(
     }
     max_reach = max(reaches.values(), default=1) or 1
     source_count = len({item.source for item in events})
-    ranking = []
+    ranking: list[dict[str, Any]] = []
     for service in sorted({item.service for item in events}):
         service_events = [item for item in events if item.service == service]
         earliest = min(item.timestamp for item in service_events)
         timing = 1 - min(1, (earliest - first_seen).total_seconds() / duration)
         dependency = reaches[service] / max_reach
         signal_diversity = len({item.source for item in service_events}) / max(source_count, 1)
-        score = 0.45 * timing + 0.35 * dependency + 0.20 * signal_diversity
+        score = (
+            timing_weight * timing
+            + dependency_weight * dependency
+            + diversity_weight * signal_diversity
+        )
         ranking.append(
             {
                 "service": service,
@@ -243,10 +253,12 @@ def build_incident(
     graph: dict[str, set[str]],
     dependencies: dict[str, set[str]],
     existing: Incident | None = None,
+    *,
+    weights: tuple[float, float, float] = (0.45, 0.35, 0.20),
 ) -> Incident:
     if not events:
         raise ValueError("An incident requires at least one anomaly")
-    cause, confidence, ranking = rank_probable_cause(events, dependencies)
+    cause, confidence, ranking = rank_probable_cause(events, dependencies, weights=weights)
     affected_services = {item.service for item in events}
     if existing:
         affected_services.update(existing.affected_services)
@@ -297,12 +309,14 @@ class CorrelationEngine:
         window_seconds: int = 120,
         *,
         max_span_seconds: int = DEFAULT_CORRELATION_MAX_SPAN_SECONDS,
+        cause_weights: tuple[float, float, float] = (0.45, 0.35, 0.20),
     ):
         self.repository = repository
         self.graph = graph
         self.dependencies = dependencies
         self.window_seconds = window_seconds
         self.max_span_seconds = max_span_seconds
+        self.cause_weights = cause_weights
 
     def _matching_incident(
         self, group: list[AnomalyEvent], incidents: list[Incident]
@@ -358,7 +372,9 @@ class CorrelationEngine:
                 continue
             existing, existing_events = match if match else (None, [])
             all_events = existing_events + group
-            incident = build_incident(all_events, self.graph, self.dependencies, existing)
+            incident = build_incident(
+                all_events, self.graph, self.dependencies, existing, weights=self.cause_weights
+            )
             saved = self.repository.save_incident(
                 incident,
                 is_new=existing is None,
