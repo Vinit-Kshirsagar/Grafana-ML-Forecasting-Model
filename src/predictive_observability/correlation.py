@@ -46,9 +46,9 @@ def _compatible_metrics(first: AnomalyEvent, second: AnomalyEvent) -> bool:
     suffix = "_forecast_deviation"
     if not (first.anomaly_type.endswith(suffix) and second.anomaly_type.endswith(suffix)):
         return False
-    pair = frozenset((
-        first.anomaly_type.removesuffix(suffix), second.anomaly_type.removesuffix(suffix)
-    ))
+    pair = frozenset(
+        (first.anomaly_type.removesuffix(suffix), second.anomaly_type.removesuffix(suffix))
+    )
     return (
         pair in _RELATED_INCREASING_METRICS
         and _observed_increase(first)
@@ -74,8 +74,10 @@ def _groups_compatible(first: list[AnomalyEvent], second: list[AnomalyEvent]) ->
     # Shared logs or dependency edges cannot bridge incompatible metrics from one service.
     return all(
         _compatible_metrics(left, right)
-        for left in first if left.source == "metrics"
-        for right in second if right.source == "metrics"
+        for left in first
+        if left.source == "metrics"
+        for right in second
+        if right.source == "metrics"
     )
 
 
@@ -108,9 +110,8 @@ def correlate_events(
             return
         earliest = min(first_seen[root_first], first_seen[root_second])
         latest = max(last_seen[root_first], last_seen[root_second])
-        if (
-            (latest - earliest).total_seconds() > max_span_seconds
-            or not _groups_compatible(members[root_first], members[root_second])
+        if (latest - earliest).total_seconds() > max_span_seconds or not _groups_compatible(
+            members[root_first], members[root_second]
         ):
             return
         parent[root_second] = root_first
@@ -318,10 +319,7 @@ class CorrelationEngine:
             combined_span = max(group_end, incident.last_seen) - min(
                 group_start, incident.first_seen
             )
-            if (
-                gap > self.window_seconds
-                or combined_span.total_seconds() > self.max_span_seconds
-            ):
+            if gap > self.window_seconds or combined_span.total_seconds() > self.max_span_seconds:
                 continue
             existing_events = self.repository.incident_anomalies(incident.incident_id)
             distances = (

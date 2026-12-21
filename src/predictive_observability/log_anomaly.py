@@ -158,7 +158,8 @@ class LogTemplateExtractor:
             if history_start is not None:
                 cutoff = ensure_utc(history_start).timestamp()
                 retained = {
-                    key: assignment for key, assignment in self.checkpoint.assignments.items()
+                    key: assignment
+                    for key, assignment in self.checkpoint.assignments.items()
                     if assignment[0] >= cutoff
                 }
                 if len(retained) != len(self.checkpoint.assignments):
@@ -364,9 +365,7 @@ class IsolationForestLogDetector:
             temporary.unlink(missing_ok=True)
 
     @classmethod
-    def load(
-        cls, path: str | Path, *, checksum: str | None = None
-    ) -> "IsolationForestLogDetector":
+    def load(cls, path: str | Path, *, checksum: str | None = None) -> "IsolationForestLogDetector":
         with Path(path).open("rb") as artifact:
             if checksum is not None:
                 if hashlib.file_digest(artifact, "sha256").hexdigest() != checksum:
@@ -410,9 +409,7 @@ class LogAnomalyEngine:
                 info = previous_model
                 if previous_model.evaluation.get("threshold") != self.threshold:
                     evaluation = {**previous_model.evaluation, "threshold": self.threshold}
-                    info = previous_model.model_copy(
-                        update={"evaluation": evaluation}
-                    )
+                    info = previous_model.model_copy(update={"evaluation": evaluation})
                 return loaded, self._checked_score(loaded, current), info
 
         model.fit(history)

@@ -107,9 +107,7 @@ def test_metric_pipeline_uses_the_configured_aggregation_for_the_actual(pipeline
         BOUNDARY.replace(tzinfo=None),
     ],
 )
-def test_metric_pipeline_requests_only_completed_utc_windows(
-    pipeline, prometheus_transport, end
-):
+def test_metric_pipeline_requests_only_completed_utc_windows(pipeline, prometheus_transport, end):
     def handler(request):
         assert request.url.path == "/api/v1/query_range"
         assert request.url.params["query"] == pipeline.config.metrics[METRIC].query_for(SERVICE)
@@ -120,6 +118,31 @@ def test_metric_pipeline_requests_only_completed_utc_windows(
 
     prometheus_transport(handler)
     assert pipeline.run_metric_pipeline(end)["series"] == 1
+
+
+def test_completed_step_boundary_does_not_drop_valid_history(pipeline, prometheus_transport):
+    pipeline.config.processing.history_hours = 1
+    observed_start = int((BOUNDARY - timedelta(hours=1)).timestamp())
+    observed_end = int(BOUNDARY.timestamp()) - 15
+    evaluation_grid = range(observed_start, observed_end + 1, 15)
+
+    def handler(request):
+        assert int(request.url.params["start"]) == observed_start
+        assert int(request.url.params["end"]) == observed_end
+        return matrix_response(
+            {
+                "metric": {"service": SERVICE},
+                "values": [[timestamp, "40"] for timestamp in evaluation_grid],
+            }
+        )
+
+    prometheus_transport(handler)
+
+    history = pipeline._load_metric_history(SERVICE, METRIC, BOUNDARY + timedelta(seconds=37))
+
+    assert len(history[history["value"].notna()]) == 60
+    assert history.iloc[-1].timestamp.to_pydatetime() == BOUNDARY - MINUTE
+    assert not history.iloc[-1].imputed
 
 
 def test_query_step_that_does_not_divide_bucket_keeps_overlapping_evaluations(
@@ -217,12 +240,18 @@ def test_missing_latest_bucket_leaves_stored_results_untouched(
         assert pipeline.run_metric_pipeline(BOUNDARY)["anomalies"] == 0
 
     assert "latest_bucket_unobserved observed=1439 imputed=0 missing=1" in caplog.text
-    assert REGISTRY.get_sample_value(
-        "ml_input_data_points", {"pipeline": "metrics", "service": SERVICE, "metric": METRIC}
-    ) == 1439
-    assert REGISTRY.get_sample_value(
-        "ml_metric_buckets", {"service": SERVICE, "metric": METRIC, "state": "missing"}
-    ) == 1
+    assert (
+        REGISTRY.get_sample_value(
+            "ml_input_data_points", {"pipeline": "metrics", "service": SERVICE, "metric": METRIC}
+        )
+        == 1439
+    )
+    assert (
+        REGISTRY.get_sample_value(
+            "ml_metric_buckets", {"service": SERVICE, "metric": METRIC, "state": "missing"}
+        )
+        == 1
+    )
     lookup.assert_not_called()
     assert repository.list_forecasts(service=SERVICE, metric=METRIC) == forecasts_before
     assert repository.recent_residuals(SERVICE, METRIC, BOUNDARY) == residuals_before
@@ -329,7 +358,8 @@ def test_log_and_metric_availability_are_independent(pipeline, monkeypatch):
     original_query = pipeline.prometheus.query_metrics
     monkeypatch.setattr(pipeline.loki, "query_logs", lambda *_: [])
     monkeypatch.setattr(
-        pipeline.prometheus, "query_metrics",
+        pipeline.prometheus,
+        "query_metrics",
         lambda query, *args: [] if query == "empty" else original_query(query, *args),
     )
     pipeline.run_log_pipeline(BOUNDARY)
@@ -350,12 +380,22 @@ def test_confirmed_simulation_is_excluded_from_fitting_and_preserved_as_actual(
 ):
     pipeline.config.metrics[METRIC].model = "seasonal_naive"
     repository.create_simulation(
-        "SIM-01", "cpu_spike", SERVICE, BOUNDARY - 2 * MINUTE + timedelta(seconds=5),
-        BOUNDARY, [METRIC], [],
+        "SIM-01",
+        "cpu_spike",
+        SERVICE,
+        BOUNDARY - 2 * MINUTE + timedelta(seconds=5),
+        BOUNDARY,
+        [METRIC],
+        [],
     )
     repository.create_simulation(
-        "SIM-02", "memory_spike", SERVICE, BOUNDARY - 10 * MINUTE,
-        BOUNDARY, ["memory_usage_percent"], [],
+        "SIM-02",
+        "memory_spike",
+        SERVICE,
+        BOUNDARY - 10 * MINUTE,
+        BOUNDARY,
+        ["memory_usage_percent"],
+        [],
     )
     original_query = pipeline.prometheus.query_metrics
 
@@ -393,13 +433,22 @@ def test_confirmed_simulation_is_excluded_from_fitting_and_preserved_as_actual(
 
 def test_metric_worker_records_a_tiny_breach_without_alerting(pipeline, repository, monkeypatch):
     latest = BOUNDARY - MINUTE
-    repository.save_forecasts([
-        ForecastPoint(
-            timestamp=latest, generated_at=latest - MINUTE, service=SERVICE, metric=METRIC,
-            predicted=50, lower_bound=40, upper_bound=60, horizon_minutes=15,
-            model_name="seasonal_naive", model_version="seasonal_naive-test",
-        )
-    ])
+    repository.save_forecasts(
+        [
+            ForecastPoint(
+                timestamp=latest,
+                generated_at=latest - MINUTE,
+                service=SERVICE,
+                metric=METRIC,
+                predicted=50,
+                lower_bound=40,
+                upper_bound=60,
+                horizon_minutes=15,
+                model_name="seasonal_naive",
+                model_version="seasonal_naive-test",
+            )
+        ]
+    )
     original_query = pipeline.prometheus.query_metrics
 
     def slightly_over(*args):

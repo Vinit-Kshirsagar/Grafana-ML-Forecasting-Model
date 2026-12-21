@@ -16,6 +16,7 @@ Local-first predictive observability MVP based on `docs/prd.md`: Grafana + Loki 
 - Live metric pipeline tests: set `PHASE1_PROMETHEUS_URL` to the warmed Compose Prometheus URL and run `pytest -m integration tests/test_metric_pipeline_integration.py`
 - End-to-end detection check: `python scripts/validate_detection.py`
 - Synthetic evaluation: `python -m predictive_observability.evaluation --output reports/synthetic-evaluation.json`
+- Scenario-aware TraceBench evaluation: `python scripts/evaluate_tracebench_scenarios.py --scenarios 16 --normal-scenarios 12 --max-tasks 200 --output reports/tracebench-all-families-evaluation.json`
 - Regenerate dashboards: `python scripts/generate_dashboards.py`
 
 ## Layout

@@ -49,7 +49,9 @@ def test_batch_grouping_limits_total_span_and_keeps_pair_proximity(
 ):
     events = [
         make_event(
-            str(offset), "payment-service", "metrics" if index % 2 == 0 else "logs",
+            str(offset),
+            "payment-service",
+            "metrics" if index % 2 == 0 else "logs",
             base_time + timedelta(seconds=offset),
         )
         for index, offset in enumerate(offsets)
@@ -58,8 +60,7 @@ def test_batch_grouping_limits_total_span_and_keeps_pair_proximity(
 
     assert [len(group) for group in groups] == expected_sizes
     assert all(
-        (group[-1].timestamp - group[0].timestamp).total_seconds() <= 180
-        for group in groups
+        (group[-1].timestamp - group[0].timestamp).total_seconds() <= 180 for group in groups
     )
 
 
@@ -71,14 +72,17 @@ def test_matching_accepts_updates_until_total_span_then_creates_new_incident(rep
 
     for offset in (90, 180):
         followup = make_event(
-            f"continued-{offset}", timestamp=base_time + timedelta(seconds=offset),
-            severity="low", score=0.30,
+            f"continued-{offset}",
+            timestamp=base_time + timedelta(seconds=offset),
+            severity="low",
+            score=0.30,
         )
         repository.save_anomalies([followup])
         assert engine.process(base_time) == [incident_id]
 
     memory = make_event(
-        "new-memory", timestamp=base_time + timedelta(seconds=181),
+        "new-memory",
+        timestamp=base_time + timedelta(seconds=181),
         anomaly_type="memory_usage_percent_forecast_deviation",
     )
     repository.save_anomalies([memory])
@@ -129,12 +133,16 @@ def test_related_same_service_metrics_can_share_a_detector_and_incident(
 ):
     engine = CorrelationEngine(repository, GRAPH, DEPENDENCIES)
     first = make_event(
-        "first", timestamp=base_time, anomaly_type=f"{first_metric}_forecast_deviation",
+        "first",
+        timestamp=base_time,
+        anomaly_type=f"{first_metric}_forecast_deviation",
         severity="high" if separate_cycles else "medium",
     )
     second = make_event(
-        "second", timestamp=base_time + timedelta(seconds=30),
-        anomaly_type=f"{second_metric}_forecast_deviation", severity="medium",
+        "second",
+        timestamp=base_time + timedelta(seconds=30),
+        anomaly_type=f"{second_metric}_forecast_deviation",
+        severity="medium",
     )
     assert first.detector == second.detector
     if separate_cycles:
@@ -154,7 +162,8 @@ def test_related_same_service_metrics_can_share_a_detector_and_incident(
     assert repository.list_incidents()[1] == 1
     assert set(repository.get_incident(incident_id).anomaly_ids) == {"first", "second"}
     assert {event.event_id for event in repository.incident_anomalies(incident_id)} == {
-        "first", "second"
+        "first",
+        "second",
     }
 
 
@@ -170,8 +179,11 @@ def test_simultaneous_unrelated_metrics_stay_separate_even_with_a_shared_log(
         "memory", timestamp=base_time, anomaly_type="memory_usage_percent_forecast_deviation"
     )
     log = make_event(
-        "shared-log", source="logs", timestamp=base_time + timedelta(seconds=30),
-        severity="low", score=0.3,
+        "shared-log",
+        source="logs",
+        timestamp=base_time + timedelta(seconds=30),
+        severity="low",
+        score=0.3,
     )
     if separate_cycles:
         repository.save_anomalies([cpu, log])
@@ -193,7 +205,8 @@ def test_expected_metric_pair_requires_evidence_of_both_increases(base_time, evi
         "cpu", timestamp=base_time, anomaly_type="cpu_usage_percent_forecast_deviation"
     )
     latency = make_event(
-        "latency", timestamp=base_time + timedelta(seconds=30),
+        "latency",
+        timestamp=base_time + timedelta(seconds=30),
         anomaly_type="http_response_duration_seconds_forecast_deviation",
     ).model_copy(update={"evidence": evidence})
     assert [len(group) for group in correlate_events([cpu, latency], GRAPH)] == [1, 1]
@@ -202,13 +215,16 @@ def test_expected_metric_pair_requires_evidence_of_both_increases(base_time, evi
 def test_repeated_single_signal_is_not_independent_evidence_for_creating_incident(
     repository, base_time
 ):
-    repository.save_anomalies([
-        make_event(
-            f"read-{offset}", timestamp=base_time + timedelta(seconds=offset),
-            severity="medium",
-        )
-        for offset in (0, 60)
-    ])
+    repository.save_anomalies(
+        [
+            make_event(
+                f"read-{offset}",
+                timestamp=base_time + timedelta(seconds=offset),
+                severity="medium",
+            )
+            for offset in (0, 60)
+        ]
+    )
     assert CorrelationEngine(repository, GRAPH, DEPENDENCIES).process(base_time) == []
 
 
@@ -301,7 +317,10 @@ def test_automatic_attachment_respects_operator_status_and_keeps_links(
     baseline = repository.get_incident(incident_id)
     history = repository.incident_history(incident_id)
     followup = make_event(
-        "eligible", "payment-service", "logs", base_time + timedelta(seconds=30),
+        "eligible",
+        "payment-service",
+        "logs",
+        base_time + timedelta(seconds=30),
     )
     repository.save_anomalies([followup])
 

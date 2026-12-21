@@ -21,8 +21,16 @@ from predictive_observability.forecasting import (
 @pytest.mark.parametrize(
     ("aggregation", "expected"),
     [
-        ("mean", 14), ("min", 2), ("max", 30), ("sum", 42), ("count", 3), ("last", 2),
-        ("p50", 10), ("p90", 26), ("p95", 28), ("p99", 29.6),
+        ("mean", 14),
+        ("min", 2),
+        ("max", 30),
+        ("sum", 42),
+        ("count", 3),
+        ("last", 2),
+        ("p50", 10),
+        ("p90", 26),
+        ("p95", 28),
+        ("p99", 29.6),
     ],
 )
 def test_preprocessing_applies_configured_bucket_aggregation(aggregation, expected):
@@ -158,8 +166,14 @@ def test_model_manager_validates_and_persists_candidate(repository, tmp_path):
     assert (artifact_directory / f"{info.version}.joblib").exists()
     assert len(list(artifact_directory.glob("*.joblib"))) == 1
     _, repeated = manager.get_or_train(
-        "payment-service", "cpu", "ets", values, timestamps,
-        seasonal_period=4, confidence=0.95, validation_horizon=5,
+        "payment-service",
+        "cpu",
+        "ets",
+        values,
+        timestamps,
+        seasonal_period=4,
+        confidence=0.95,
+        validation_horizon=5,
     )
     assert repeated.version == info.version
     assert len(list(artifact_directory.glob("*.joblib"))) == 1
@@ -219,8 +233,15 @@ def test_model_uses_baseline_until_observed_history_supports_selection(repositor
     observed[20] = False
     manager = ModelManager(repository, tmp_path)
     model, info = manager.get_or_train(
-        "service", "cpu", "arima", np.arange(40.0), times,
-        seasonal_period=4, confidence=0.95, validation_horizon=5, observed=observed,
+        "service",
+        "cpu",
+        "arima",
+        np.arange(40.0),
+        times,
+        seasonal_period=4,
+        confidence=0.95,
+        validation_horizon=5,
+        observed=observed,
     )
     assert model.name == "seasonal_naive"
     assert info.configuration["selected_at"] is None
@@ -234,8 +255,14 @@ def test_configured_arima_orders_compete_against_both_baselines(repository, tmp_
     metric = MetricConfig(query="test", model="arima", arima_orders=((1, 0, 0), (0, 1, 0)))
     manager = ModelManager(repository, tmp_path)
     model, info = manager.get_or_train(
-        "service", "cpu", metric.model, values, times,
-        seasonal_period=8, confidence=0.95, validation_horizon=8,
+        "service",
+        "cpu",
+        metric.model,
+        values,
+        times,
+        seasonal_period=8,
+        confidence=0.95,
+        validation_horizon=8,
         arima_orders=metric.arima_orders,
     )
     candidates = info.evaluation["candidates"]

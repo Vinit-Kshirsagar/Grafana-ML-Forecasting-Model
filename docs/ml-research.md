@@ -31,9 +31,16 @@ python scripts/evaluate_tracebench.py \
   --normal data/preprocessed/normal_trace.csv \
   --failure data/preprocessed/failure_trace.csv \
   --max-rows 3000 --output reports/tracebench-evaluation.json
+
+# Scenario-aware sampling and held-out failure-family evaluation
+python scripts/evaluate_tracebench_scenarios.py \
+  --scenarios 16 --normal-scenarios 12 --max-tasks 200 \
+  --output reports/tracebench-all-families-evaluation.json
 ```
 
-Synthetic evaluation includes static error-count and metric threshold baselines, robust statistics, Isolation Forest, forecasting, residual detection, and temporal-only versus dependency-aware grouping. The fixed seed is recorded. TraceBench evaluation preserves file order, hashes full input files, selects its threshold only on normal validation vectors, and reports precision/recall/F1/FPR and split sizes.
+Synthetic evaluation includes static error-count and metric threshold baselines, robust statistics, Isolation Forest, forecasting, residual detection, and temporal-only versus dependency-aware grouping. The fixed seed is recorded. The original TraceBench evaluation preserves file order, hashes full input files, selects its threshold only on normal validation vectors, and reports precision/recall/F1/FPR and split sizes.
+
+The scenario-aware evaluator reconstructs the same vectors from raw scenario CSVs using positional Python CSV parsing, including unquoted message commas. It samples tasks across normal scenarios and 16 failure families, fits only on normal data, selects thresholds from normal validation scores, and evaluates two completely unseen families per split. It compares log-scaled and event-distribution features using Isolation Forest and PCA reconstruction. Reports include the random seed, scenario IDs, sample caps, split sizes, model settings, overall metrics, and per-family detection rates.
 
 ## Datasets and limitations
 

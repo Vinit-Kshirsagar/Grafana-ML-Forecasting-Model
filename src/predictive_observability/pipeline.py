@@ -212,7 +212,9 @@ class IntelligencePipeline:
         timestamps = history["timestamp"]
         interval = timedelta(seconds=self.config.processing.aggregation_seconds)
         windows = self.repository.metric_simulation_windows(
-            service, metric, timestamps.iloc[0].to_pydatetime(),
+            service,
+            metric,
+            timestamps.iloc[0].to_pydatetime(),
             timestamps.iloc[-1].to_pydatetime() + interval,
         )
         excluded = np.zeros(len(history), dtype=bool)
@@ -237,7 +239,11 @@ class IntelligencePipeline:
         history_start = complete_end - (processing.history_hours * 3600 // interval) * interval
         # Anchor evaluations to the epoch so overlapping cycles query the same instants.
         first_evaluation = (history_start + step - 1) // step * step
-        last_evaluation = (complete_end - 1) // step * step
+        # Use the last complete evaluation instant on the step grid. Unlike a
+        # microsecond-shifted boundary, this preserves every valid sample.
+        last_evaluation = (
+            complete_end - step if complete_end % step == 0 else complete_end // step * step
+        )
         points = []
         if history_start < complete_end and first_evaluation <= last_evaluation:
             points = self.prometheus.query_metrics(
@@ -350,8 +356,7 @@ class IntelligencePipeline:
                 model_version=version,
                 interval=forecast_interval,
                 excluded={
-                    timestamp for timestamp, keep in zip(timestamps, clean, strict=True)
-                    if not keep
+                    timestamp for timestamp, keep in zip(timestamps, clean, strict=True) if not keep
                 },
             )
             residual = score_residual(

@@ -84,7 +84,10 @@ def test_extreme_breach_can_alert_during_warmup_with_bounded_severity(
 ):
     result = residual(history=(0,) * history_count)
     event = residual_anomaly_event(
-        result, criticality="critical", unhealthy_direction="high", aggregation_seconds=60,
+        result,
+        criticality="critical",
+        unhealthy_direction="high",
+        aggregation_seconds=60,
         residual_history_count=history_count,
     )
     assert event.severity == expected_severity
@@ -96,9 +99,12 @@ def test_residual_history_ends_at_operating_change_or_time_limit(change):
     minute = timedelta(minutes=1)
     template = residual(actual=51, history=())
     recent = [
-        template.model_copy(update={
-            "timestamp": NOW - offset * minute, "model_version": "ets-new",
-        })
+        template.model_copy(
+            update={
+                "timestamp": NOW - offset * minute,
+                "model_version": "ets-new",
+            }
+        )
         for offset in range(5, 0, -1)
     ]
     old_values = {
@@ -115,16 +121,21 @@ def test_residual_history_ends_at_operating_change_or_time_limit(change):
     else:
         # Keep the history continuous so the age limit is exercised independently of gaps.
         recent = [
-            template.model_copy(update={
-                "timestamp": NOW - offset * minute, "model_version": "ets-old"
-            })
+            template.model_copy(
+                update={"timestamp": NOW - offset * minute, "model_version": "ets-old"}
+            )
             for offset in range(60, 5, -1)
         ] + recent
         old_values["timestamp"] = NOW - 61 * minute
     old = template.model_copy(update=old_values)
     cutoff = comparable_residuals(
-        [old, *recent], timestamp=NOW, predicted=50, lower_bound=40, upper_bound=60,
-        model_version="backtest-ets-current", interval=minute,
+        [old, *recent],
+        timestamp=NOW,
+        predicted=50,
+        lower_bound=40,
+        upper_bound=60,
+        model_version="backtest-ets-current",
+        interval=minute,
         excluded={NOW - 2 * minute},
     )
     assert cutoff == [1.0] * (len(recent) - 1)
@@ -138,15 +149,25 @@ def test_predictive_warning_waits_for_the_whole_interval_to_cross(direction, sig
         predicted = threshold + sign * distance
         return ForecastPoint(
             timestamp=NOW + timedelta(minutes=minutes),
-            service="payment-service", metric="cpu_usage_percent", predicted=predicted,
-            lower_bound=predicted - width, upper_bound=predicted + width, horizon_minutes=15,
-            model_name="ets", model_version="v1",
+            service="payment-service",
+            metric="cpu_usage_percent",
+            predicted=predicted,
+            lower_bound=predicted - width,
+            upper_bound=predicted + width,
+            horizon_minutes=15,
+            model_name="ets",
+            model_version="v1",
         )
 
     def detect(points):
         return predictive_degradation_event(
-            points, latest_actual=threshold - 10 * sign, latest_timestamp=NOW, criticality="high",
-            unhealthy_direction=direction, degradation_threshold=threshold, aggregation_seconds=60,
+            points,
+            latest_actual=threshold - 10 * sign,
+            latest_timestamp=NOW,
+            criticality="high",
+            unhealthy_direction=direction,
+            degradation_threshold=threshold,
+            aggregation_seconds=60,
         )
 
     uncertain = point(1, 2, 5)

@@ -230,9 +230,9 @@ def build() -> dict[str, dict]:
                 8,
                 [
                     target(
-                        'sum by (service) (rate(demo_http_request_duration_seconds_sum'
+                        "sum by (service) (rate(demo_http_request_duration_seconds_sum"
                         '{service=~"$service"}[1m])) / (sum by (service) '
-                        '(rate(demo_http_request_duration_seconds_count'
+                        "(rate(demo_http_request_duration_seconds_count"
                         '{service=~"$service"}[1m])) > 0)',
                         PROM,
                         "{{service}}",
@@ -729,32 +729,60 @@ WHERE r.rn = 1 ORDER BY r.timestamp"""
                 DB,
             ),
             panel(
-                8, "Metric buckets by state", "timeseries", 0, 30, 12, 8,
-                [target("ml_metric_buckets", PROM, "{{service}} {{metric}} {{state}}")], PROM,
+                8,
+                "Metric buckets by state",
+                "timeseries",
+                0,
+                30,
+                12,
+                8,
+                [target("ml_metric_buckets", PROM, "{{service}} {{metric}} {{state}}")],
+                PROM,
             ),
             panel(
-                9, "Prometheus sample issues", "timeseries", 12, 30, 12, 8,
+                9,
+                "Prometheus sample issues",
+                "timeseries",
+                12,
+                30,
+                12,
+                8,
                 [
                     target(
                         "increase(ml_metric_sample_issues_total[15m])",
                         PROM,
                         "{{service}} {{metric}} {{reason}}",
                     )
-                ], PROM,
+                ],
+                PROM,
             ),
             panel(
-                10, "Metric inference eligibility", "timeseries", 0, 38, 12, 8,
-                [target("ml_metric_inference_eligible", PROM, "{{service}} {{metric}}")], PROM,
+                10,
+                "Metric inference eligibility",
+                "timeseries",
+                0,
+                38,
+                12,
+                8,
+                [target("ml_metric_inference_eligible", PROM, "{{service}} {{metric}}")],
+                PROM,
             ),
             panel(
-                11, "Metric inference skips", "timeseries", 12, 38, 12, 8,
+                11,
+                "Metric inference skips",
+                "timeseries",
+                12,
+                38,
+                12,
+                8,
                 [
                     target(
                         "increase(ml_metric_inference_skips_total[15m])",
                         PROM,
                         "{{service}} {{metric}} {{reason}}",
                     )
-                ], PROM,
+                ],
+                PROM,
             ),
         ],
     )

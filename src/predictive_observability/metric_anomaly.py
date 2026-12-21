@@ -170,7 +170,8 @@ def predictive_degradation_event(
         return None
     future = sorted(
         (
-            point for point in forecasts
+            point
+            for point in forecasts
             if point.timestamp > latest_timestamp
             and all(
                 math.isfinite(value)

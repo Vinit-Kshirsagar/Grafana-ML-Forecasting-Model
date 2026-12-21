@@ -31,6 +31,27 @@ Inputs: supplied `data/preprocessed/normal_trace.csv` and `failure_trace.csv`; f
 
 This split **fails** the PRD's experimental 0.80 F1 target. Failure traces received lower Isolation Forest anomaly scores than normal traces under the current raw event-count representation; more normal/dense vectors can be easier for an isolation model to separate than sparse normal vectors. This negative result must be retained. Future research should evaluate template-frequency normalisation, reconstruction/distance baselines, label-free validation strategies, alternative features, and different operational splits before claiming generalisation.
 
+## Scenario-aware TraceBench evaluation
+
+On 2026-12-21, the new scenario-aware evaluator reconstructed vectors from the raw event CSVs and verified exact equality with the supplied preprocessed vectors for a checked failure scenario. The larger run used 12 normal scenarios and all 16 failure families, capped at 200 tasks per scenario. Normal data supplied 1,440 training, 480 validation, and 480 test tasks. Two entirely held-out families supplied 239 labelled failure tasks: `AN_Sys_panicDN` and `COM_Mul_AA`.
+
+| Model and features | Precision | Recall | F1 | False-positive rate |
+| --- | ---: | ---: | ---: | ---: |
+| Isolation Forest, log-scaled counts | 0.8409 | 0.7741 | 0.8061 | 0.0729 |
+| PCA reconstruction, log-scaled counts | 0.8444 | 0.4770 | 0.6096 | 0.0438 |
+| Isolation Forest, event distribution | 0.1364 | 0.0126 | 0.0230 | 0.0396 |
+| PCA reconstruction, event distribution | 0.4468 | 0.0879 | 0.1469 | 0.0542 |
+
+The best result exceeds the experimental 0.80 F1 target on this particular held-out split, but does not establish production performance. Detection varied sharply by family: the combined failure scenario had a 92% detection rate, while the system-panic scenario had a 2.56% detection rate under log-scaled Isolation Forest. Other splits had much lower F1 scores, including 0.753 on one four-family run and near-zero scores on some unseen failure families. Model and feature choices must therefore be evaluated across multiple held-out families, not selected from a single favorable result.
+
+Reproduce with:
+
+```bash
+.venv/Scripts/python scripts/evaluate_tracebench_scenarios.py --scenarios 16 --normal-scenarios 12 --max-tasks 200 --output reports/tracebench-all-families-evaluation.json
+```
+
+The original bounded zero-F1 result above is retained as a warning against relying on one row subset or feature representation. JSON reports are ignored by Git; preserve them with published evaluation claims.
+
 ## Acceptance interpretation
 
 These experiments verify reproducibility and expose model limitations; they do not establish the PRD's production F1, latency, or forecast-improvement targets. Controlled live-stack scenarios and independent labelled workloads are still required. Scores and probable-cause confidence remain non-calibrated heuristics.

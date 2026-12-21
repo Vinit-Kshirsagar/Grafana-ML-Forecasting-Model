@@ -99,7 +99,7 @@ def test_live_request_duration_keeps_latest_request_weighted_estimate(live_pipel
 
     def rates(component):
         expr = (
-            f'sum by (service) (rate(demo_http_request_duration_seconds_{component}'
+            f"sum by (service) (rate(demo_http_request_duration_seconds_{component}"
             f'{{service="{SERVICE}"}}[1m]))'
         )
         return live_pipeline.prometheus.query_metrics(
@@ -107,9 +107,7 @@ def test_live_request_duration_keeps_latest_request_weighted_estimate(live_pipel
         )
 
     totals = {point.timestamp: point.value for point in rates("sum")}
-    active = [
-        point for point in rates("count") if point.value > 0 and point.timestamp in totals
-    ]
+    active = [point for point in rates("count") if point.value > 0 and point.timestamp in totals]
     assert active, "Allow the checkout load generator to produce at least one request"
     latest = active[-1]
     history = live_pipeline._load_metric_history(SERVICE, metric, boundary)

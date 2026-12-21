@@ -268,8 +268,10 @@ def finite_forecast(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     predicted, lower, upper = model.predict(horizon)
     if not (
-        all(values.shape == (horizon,) and np.isfinite(values).all()
-            for values in (predicted, lower, upper))
+        all(
+            values.shape == (horizon,) and np.isfinite(values).all()
+            for values in (predicted, lower, upper)
+        )
         and (lower <= upper).all()
     ):
         raise ValueError("Forecast returned invalid values or prediction intervals")
@@ -356,13 +358,14 @@ class ModelManager:
         selection_start = imputed[-1] + 1 if len(imputed) else 0
         selection_values = values[selection_start:]
         selection_due = len(selection_values) >= min_selection_samples and (
-            selected_at is None or now - ensure_utc(datetime.fromisoformat(selected_at))
-            >= self.retraining_interval
+            selected_at is None
+            or now - ensure_utc(datetime.fromisoformat(selected_at)) >= self.retraining_interval
         )
         algorithm = compatible.algorithm if compatible else "seasonal_naive"
         order = (
             tuple(compatible.configuration["arima_order"])
-            if compatible and algorithm == "arima" else None
+            if compatible and algorithm == "arima"
+            else None
         )
         evaluation: dict[str, Any] = compatible.evaluation if compatible else {}
 
@@ -386,8 +389,12 @@ class ModelManager:
                     ):
                         raise InsufficientDataError("Too few training rows for this ARIMA order")
                     candidate = self._fit(
-                        family, candidate_order, train_values, train_timestamps,
-                        seasonal_period, confidence,
+                        family,
+                        candidate_order,
+                        train_values,
+                        train_timestamps,
+                        seasonal_period,
+                        confidence,
                     )
                     predicted, lower, upper = finite_forecast(candidate, validation_size)
                     candidates[candidate_name] = regression_metrics(
@@ -456,8 +463,12 @@ class ModelManager:
         except Exception:
             if algorithm == "seasonal_naive":
                 raise
-            logger.warning("Forecast refit failed for %s/%s; using Seasonal Naive", service, metric,
-                           exc_info=True)
+            logger.warning(
+                "Forecast refit failed for %s/%s; using Seasonal Naive",
+                service,
+                metric,
+                exc_info=True,
+            )
             # Keep candidate scores in the registry even when the full-window refit fails.
             evaluation = {**evaluation, "full_fit_fallback_from": algorithm}
             algorithm, order = "seasonal_naive", None
@@ -510,8 +521,12 @@ class ModelManager:
 
     @staticmethod
     def _fit(
-        algorithm: str, order: ARIMAOrder | None, values: np.ndarray, timestamps: list[datetime],
-        seasonal_period: int, confidence: float,
+        algorithm: str,
+        order: ARIMAOrder | None,
+        values: np.ndarray,
+        timestamps: list[datetime],
+        seasonal_period: int,
+        confidence: float,
     ) -> BaseForecaster:
         model = create_forecaster(
             algorithm,
