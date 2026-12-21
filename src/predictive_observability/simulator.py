@@ -236,7 +236,7 @@ class TelemetryState:
         request_count = max(1, round(values["rps"] * 2))
         REQUESTS.labels(**labels, route="/demo").inc(request_count)
         ERRORS.labels(**labels, route="/demo").inc(request_count * values["error_rate"] / 100)
-        for _ in range(5):
+        for _ in range(request_count):
             LATENCY.labels(**labels).observe(max(0.001, values["duration"] + noise(0.02)))
         self.emit_log(level, event, message)
         return values

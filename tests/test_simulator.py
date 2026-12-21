@@ -1,6 +1,23 @@
 import json
 
+from prometheus_client import REGISTRY
+
 from predictive_observability.simulator import TelemetryState
+
+
+def test_simulator_observes_a_duration_for_each_generated_request(tmp_path):
+    service = "simulated-latency-test"
+    state = TelemetryState(service, log_file=tmp_path / "latency.log")
+    state.tick()
+    state.activate("traffic_surge", 60)
+    values = state.tick()
+    labels = {"service": service, "environment": state.environment}
+    duration_count = REGISTRY.get_sample_value("demo_http_request_duration_seconds_count", labels)
+    request_count = REGISTRY.get_sample_value(
+        "demo_http_requests_total", {**labels, "route": "/demo"}
+    )
+    assert duration_count == request_count
+    assert duration_count >= round(values["rps"] * 2)
 
 
 def test_simulator_generates_structured_logs_and_failure_effects(tmp_path):
