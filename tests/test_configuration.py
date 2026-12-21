@@ -1,9 +1,11 @@
 import json
 from pathlib import Path
 
+import pytest
 import yaml
+from pydantic import ValidationError
 
-from predictive_observability.config import load_config
+from predictive_observability.config import MetricConfig, load_config
 
 
 def test_service_configuration_and_scenarios_are_complete():
@@ -30,3 +32,18 @@ def test_provisioning_and_dashboards_are_valid():
         dashboard = json.loads(path.read_text())
         assert dashboard["uid"]
         assert dashboard["panels"]
+
+
+def test_metric_aggregation_defaults_to_mean_and_rejects_unsupported_operations():
+    assert MetricConfig(query="demo").aggregation == "mean"
+    with pytest.raises(ValidationError, match="aggregation"):
+        MetricConfig(query="demo", aggregation="average")
+
+
+def test_request_duration_dashboard_and_worker_use_the_same_query():
+    metric = load_config("config/services.yaml").metrics["http_response_duration_seconds"]
+    dashboard = json.loads(Path("config/grafana/dashboards/system-overview.json").read_text())
+    title = "Mean request duration (1m)"
+    panel = next(item for item in dashboard["panels"] if item["title"] == title)
+    assert panel["targets"][0]["expr"].replace('service=~"', 'service="') == metric.query
+    assert metric.aggregation == "last"

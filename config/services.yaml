@@ -6,14 +6,20 @@ processing:
   correlation_window_seconds: 120
   correlation_max_span_seconds: 180
   min_metric_samples: 6
+  forecast_min_selection_samples: 30
   min_log_windows: 6
   log_contamination: 0.05
   log_anomaly_threshold: 0.68
   metric_anomaly_threshold: 0.72
   prediction_confidence: 0.95
   seasonal_period_minutes: 60
-  loki_max_entries: 10000
+  # Smaller pages avoid timeouts while keeping the full lookback.
+  loki_max_entries: 3000
   query_step_seconds: 15
+  prometheus_timeout_seconds: 0.4
+  prometheus_query_budget_seconds: 2.0
+  prometheus_max_attempts: 3
+  prometheus_backoff_seconds: 0.05
 
 loki_query: '{environment="local"} | json'
 
@@ -48,7 +54,11 @@ metrics:
     direction: both
     model: seasonal_naive
   http_response_duration_seconds:
-    query: 'demo_http_response_duration_seconds{service="$service"}'
+    # Keep the last request-weighted rolling-minute estimate in each worker bucket.
+    query: >-
+      sum by (service) (rate(demo_http_request_duration_seconds_sum{service="$service"}[1m]))
+      / (sum by (service) (rate(demo_http_request_duration_seconds_count{service="$service"}[1m])) > 0)
+    aggregation: last
     unit: seconds
     direction: high
     degradation_threshold: 1.5

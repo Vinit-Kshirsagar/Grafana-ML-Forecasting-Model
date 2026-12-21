@@ -1,4 +1,6 @@
+import base64
 import hashlib
+import json
 import logging
 import math
 import os
@@ -6,6 +8,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 import joblib
@@ -13,20 +16,72 @@ import numpy as np
 import pandas as pd
 from drain3 import TemplateMiner
 from drain3.file_persistence import FilePersistence
+from drain3.persistence_handler import PersistenceHandler
 from drain3.template_miner_config import TemplateMinerConfig
 from sklearn.ensemble import IsolationForest
 
+from predictive_observability.config import MIN_ISOLATION_FOREST_WINDOWS
 from predictive_observability.domain import (
     AnomalyEvent,
     LogRecord,
     ModelInfo,
     ParsedLog,
+    ensure_utc,
     severity_for_score,
     utc_now,
 )
-from predictive_observability.normalisation import deduplicate_and_sort
+from predictive_observability.normalisation import deduplicate_and_sort, log_identity
+from predictive_observability.telemetry import PIPELINE_FAILURES
 
 logger = logging.getLogger(__name__)
+
+
+class _RollingTemplateCheckpoint(PersistenceHandler):
+    """Store Drain3 state and rolling record assignments as one atomic checkpoint."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.assignments: dict[str, tuple[float, str, str, bool]] = {}
+        self.dirty = False
+
+    def load_state(self) -> bytes | None:
+        if not self.path.exists():
+            return None
+        payload = json.loads(self.path.read_text(encoding="utf-8"))
+        if payload["version"] != 1:
+            raise ValueError("Unsupported log template checkpoint version")
+        state = base64.b64decode(payload["drain"], validate=True)
+        assignments = {}
+        for key, (timestamp, template_id, template, new) in payload["assignments"].items():
+            if not isinstance(new, bool) or not all(
+                isinstance(value, str) for value in (key, template_id, template)
+            ):
+                raise ValueError("Invalid log template assignment")
+            assignments[key] = (float(timestamp), template_id, template, new)
+        self.assignments = assignments
+        return state
+
+    def save_state(self, state: bytes) -> None:
+        temporary = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.path.parent, delete=False
+            ) as file:
+                temporary = Path(file.name)
+                json.dump(
+                    {
+                        "version": 1,
+                        "drain": base64.b64encode(state).decode("ascii"),
+                        "assignments": self.assignments,
+                    },
+                    file,
+                    separators=(",", ":"),
+                )
+            os.replace(temporary, self.path)
+            self.dirty = False
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
 
 class LogTemplateExtractor:
@@ -40,29 +95,83 @@ class LogTemplateExtractor:
         self.state_path = Path(state_path) if state_path else None
         persistence = FilePersistence(str(self.state_path)) if restore and self.state_path else None
         self.miner = TemplateMiner(persistence_handler=persistence, config=config)
+        self.checkpoint: _RollingTemplateCheckpoint | None = None
+
+    @classmethod
+    def for_rolling_history(cls, path: Path) -> "LogTemplateExtractor":
+        extractor = cls(path)
+        checkpoint = _RollingTemplateCheckpoint(path)
+        if path.exists():
+            try:
+                extractor.miner.persistence_handler = checkpoint
+                extractor.miner.load_state()
+            except Exception:
+                logger.warning("Rebuilding unreadable Drain3 checkpoint %s", path, exc_info=True)
+                extractor = cls(path)
+                checkpoint = _RollingTemplateCheckpoint(path)
+            finally:
+                extractor.miner.persistence_handler = None
+        extractor.checkpoint = checkpoint
+        return extractor
 
     def parse(self, records: list[LogRecord]) -> list[ParsedLog]:
         parsed: list[ParsedLog] = []
-        occurrence_counts: Counter[int] = Counter()
+        occurrence_counts: Counter[str] = Counter()
         for record in deduplicate_and_sort(records):
-            result = self.miner.add_log_message(record.message)
-            cluster_id = int(result["cluster_id"])
+            cluster_id, template, new = self._assign_template(record)
             occurrence_counts[cluster_id] += 1
             parsed.append(
                 ParsedLog(
                     **record.model_dump(),
-                    template_id=str(cluster_id),
-                    template=str(result["template_mined"]),
-                    is_new_template=result["change_type"] == "cluster_created",
+                    template_id=cluster_id,
+                    template=template,
+                    is_new_template=new,
                     is_rare_template=occurrence_counts[cluster_id] <= 3,
                 )
             )
         return parsed
 
-    def save_snapshot(self) -> None:
+    def _assign_template(self, record: LogRecord) -> tuple[str, str, bool]:
+        if self.checkpoint is not None:
+            timestamp, service, message, request_id = log_identity(record)
+            identity = json.dumps((timestamp.isoformat(), service, message, request_id))
+            key = hashlib.sha256(identity.encode()).hexdigest()
+            cached = self.checkpoint.assignments.get(key)
+            if cached is not None:
+                return cached[1:]
+        result = self.miner.add_log_message(record.message)
+        assignment = (
+            str(result["cluster_id"]),
+            str(result["template_mined"]),
+            result["change_type"] == "cluster_created",
+        )
+        if self.checkpoint is not None:
+            self.checkpoint.assignments[key] = (record.timestamp.timestamp(), *assignment)
+            self.checkpoint.dirty = True
+        return assignment
+
+    def save_snapshot(self, *, history_start: datetime | None = None) -> None:
         if not self.state_path:
             return
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        if self.checkpoint is not None:
+            if history_start is not None:
+                cutoff = ensure_utc(history_start).timestamp()
+                retained = {
+                    key: assignment for key, assignment in self.checkpoint.assignments.items()
+                    if assignment[0] >= cutoff
+                }
+                if len(retained) != len(self.checkpoint.assignments):
+                    self.checkpoint.assignments = retained
+                    self.checkpoint.dirty = True
+            if not self.checkpoint.dirty:
+                return
+            self.miner.persistence_handler = self.checkpoint
+            try:
+                self.miner.save_state("manual_snapshot")
+            finally:
+                self.miner.persistence_handler = None
+            return
         temporary = self.state_path.with_suffix(".tmp")
         previous_handler = self.miner.persistence_handler
         try:
@@ -209,7 +318,7 @@ class IsolationForestLogDetector:
         self.version = self.model_family_version
 
     def fit(self, history: pd.DataFrame) -> "IsolationForestLogDetector":
-        if len(history) < 5:
+        if len(history) < MIN_ISOLATION_FOREST_WINDOWS:
             raise ValueError("At least five historical log windows are required")
         matrix = history[self.feature_names].astype(float).to_numpy()
         self.model = IsolationForest(
@@ -219,16 +328,20 @@ class IsolationForestLogDetector:
             n_jobs=1,
         )
         self.model.fit(matrix)
-        training_digest = hashlib.sha256(
-            np.ascontiguousarray(matrix, dtype=float).tobytes()
-        ).hexdigest()[:12]
-        self.version = f"{self.model_family_version}-{training_digest}"
+        self.version = self._version_for_matrix(matrix)
         training_scores = -self.model.score_samples(matrix)
         self.score_floor = float(np.quantile(training_scores, 0.01))
         self.score_ceiling = float(np.quantile(training_scores, 0.99))
         if self.score_ceiling - self.score_floor < 1e-9:
             self.score_ceiling = self.score_floor + 1e-9
         return self
+
+    def _version_for_matrix(self, matrix: np.ndarray) -> str:
+        digest = hashlib.sha256(np.ascontiguousarray(matrix, dtype=float).tobytes())
+        return f"{self.model_family_version}-{digest.hexdigest()[:12]}"
+
+    def version_for(self, history: pd.DataFrame) -> str:
+        return self._version_for_matrix(history[self.feature_names].to_numpy(dtype=float))
 
     def score(self, current: pd.Series) -> float:
         if not self.model:
@@ -242,13 +355,24 @@ class IsolationForestLogDetector:
     def save(self, path: str | Path) -> None:
         destination = Path(path)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        temporary = destination.with_suffix(".tmp")
-        joblib.dump(self, temporary)
-        os.replace(temporary, destination)
+        with NamedTemporaryFile(dir=destination.parent, suffix=".tmp", delete=False) as file:
+            temporary = Path(file.name)
+        try:
+            joblib.dump(self, temporary)
+            os.replace(temporary, destination)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     @classmethod
-    def load(cls, path: str | Path) -> "IsolationForestLogDetector":
-        loaded = joblib.load(path)
+    def load(
+        cls, path: str | Path, *, checksum: str | None = None
+    ) -> "IsolationForestLogDetector":
+        with Path(path).open("rb") as artifact:
+            if checksum is not None:
+                if hashlib.file_digest(artifact, "sha256").hexdigest() != checksum:
+                    raise ValueError("Isolation Forest artifact checksum mismatch")
+                artifact.seek(0)
+            loaded = joblib.load(artifact)
         if not isinstance(loaded, cls):
             raise TypeError("Artifact is not an IsolationForestLogDetector")
         return loaded
@@ -264,12 +388,89 @@ class LogAnomalyEngine:
     def _frame(windows: list[LogFeatureWindow]) -> pd.DataFrame:
         return pd.DataFrame([item.features for item in windows], columns=FEATURE_NAMES)
 
+    def _fit_or_load(
+        self,
+        history: pd.DataFrame,
+        current: pd.Series,
+        service: str,
+        previous_model: ModelInfo | None,
+    ) -> tuple[IsolationForestLogDetector, float, ModelInfo]:
+        model = IsolationForestLogDetector(self.contamination)
+        version = model.version_for(history)
+        artifact = self.model_dir / "logs" / service / f"{version}.joblib"
+        checksum = previous_model.configuration.get("artifact_sha256") if previous_model else None
+        if previous_model and previous_model.version == version and checksum:
+            try:
+                loaded = model.load(artifact, checksum=checksum)
+                if loaded.version != version or loaded.model is None:
+                    raise ValueError("Isolation Forest artifact metadata mismatch")
+            except Exception:
+                logger.warning("Rebuilding unreadable Isolation Forest artifact for %s", service)
+            else:
+                info = previous_model
+                if previous_model.evaluation.get("threshold") != self.threshold:
+                    evaluation = {**previous_model.evaluation, "threshold": self.threshold}
+                    info = previous_model.model_copy(
+                        update={"evaluation": evaluation}
+                    )
+                return loaded, self._checked_score(loaded, current), info
+
+        model.fit(history)
+        score = self._checked_score(model, current)
+        model.save(artifact)
+        with artifact.open("rb") as file:
+            checksum = hashlib.file_digest(file, "sha256").hexdigest()
+        model_info = ModelInfo(
+            model_key=f"logs:{service}:isolation_forest",
+            name=f"{service} log anomaly detector",
+            algorithm="isolation_forest",
+            version=model.version,
+            service=service,
+            training_timestamp=utc_now(),
+            training_dataset=f"Loki {len(history)} aligned feature windows",
+            configuration={
+                "contamination": self.contamination,
+                "features": FEATURE_NAMES,
+                "artifact_sha256": checksum,
+            },
+            evaluation={
+                "threshold": self.threshold,
+                "calibration": "training score quantiles p01/p99",
+            },
+            artifact_path=str(artifact),
+            active=True,
+        )
+        return model, score, model_info
+
+    @staticmethod
+    def _checked_score(model: IsolationForestLogDetector, current: pd.Series) -> float:
+        score = model.score(current)
+        if not math.isfinite(score) or not 0 <= score <= 1:
+            raise ValueError("Isolation Forest returned an invalid anomaly score")
+        return score
+
+    @staticmethod
+    def prune_artifacts(model: ModelInfo) -> None:
+        artifact = Path(model.artifact_path)
+        try:
+            old_artifacts = sorted(
+                (path for path in artifact.parent.glob("*.joblib") if path != artifact),
+                key=lambda path: path.stat().st_mtime,
+                reverse=True,
+            )
+            for path in old_artifacts[4:]:
+                path.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Could not prune old Isolation Forest artifacts for %s", model.service)
+
     def detect(
         self,
         windows: list[LogFeatureWindow],
         service: str,
         criticality: str,
         min_history: int = 6,
+        *,
+        previous_model: ModelInfo | None = None,
     ) -> tuple[list[AnomalyEvent], ModelInfo | None]:
         if len(windows) < 2:
             return [], None
@@ -308,33 +509,16 @@ class LogAnomalyEngine:
                 )
             )
 
-        model = IsolationForestLogDetector(self.contamination).fit(history)
-        score = model.score(current)
-        artifact = self.model_dir / "logs" / service / f"{model.version}.joblib"
-        model.save(artifact)
-        old_artifacts = sorted(
-            (path for path in artifact.parent.glob("*.joblib") if path != artifact),
-            key=lambda path: path.stat().st_mtime,
-            reverse=True,
-        )
-        for old_artifact in old_artifacts[4:]:
-            old_artifact.unlink()
-        model_info = ModelInfo(
-            model_key=f"logs:{service}:isolation_forest",
-            name=f"{service} log anomaly detector",
-            algorithm="isolation_forest",
-            version=model.version,
-            service=service,
-            training_timestamp=utc_now(),
-            training_dataset=f"Loki {len(history)} one-minute feature windows",
-            configuration={"contamination": self.contamination, "features": FEATURE_NAMES},
-            evaluation={
-                "threshold": self.threshold,
-                "calibration": "training score quantiles p01/p99",
-            },
-            artifact_path=str(artifact),
-            active=True,
-        )
+        if len(history) < MIN_ISOLATION_FOREST_WINDOWS:
+            return events, None
+        try:
+            model, score, model_info = self._fit_or_load(history, current, service, previous_model)
+        except Exception:
+            PIPELINE_FAILURES.labels(f"logs:{service}:isolation_forest").inc()
+            logger.exception(
+                "Isolation Forest failed for %s; retaining statistical detection", service
+            )
+            return events, None
         if score >= self.threshold:
             events.append(
                 AnomalyEvent(

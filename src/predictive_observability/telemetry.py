@@ -29,12 +29,27 @@ FORECAST_BOUND = Gauge(
 )
 DATA_AVAILABILITY = Gauge(
     "ml_input_data_points",
-    "Aligned observations available to the latest inference",
-    ["pipeline", "service"],
+    "Finite metric buckets or log windows from the latest successful input read",
+    ["pipeline", "service", "metric"],
 )
 METRIC_SAMPLE_ISSUES = Counter(
     "ml_metric_sample_issues_total",
     "Sample issues encountered in Prometheus responses, including overlapping queries",
+    ["service", "metric", "reason"],
+)
+METRIC_BUCKETS = Gauge(
+    "ml_metric_buckets",
+    "Metric buckets by state in the latest queried history",
+    ["service", "metric", "state"],
+)
+METRIC_INFERENCE_ELIGIBLE = Gauge(
+    "ml_metric_inference_eligible",
+    "Whether the latest metric input qualified for inference",
+    ["service", "metric"],
+)
+METRIC_INFERENCE_SKIPS = Counter(
+    "ml_metric_inference_skips_total",
+    "Metric inference skips by reason",
     ["service", "metric", "reason"],
 )
 OPEN_INCIDENTS = Gauge("ml_open_incidents", "Current open and investigating incidents")

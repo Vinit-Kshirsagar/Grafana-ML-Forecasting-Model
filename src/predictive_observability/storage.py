@@ -798,6 +798,24 @@ class IntelligenceRepository:
                 "status": record.status,
             }
 
+    def metric_simulation_windows(
+        self, service: str, metric: str, start: datetime, end: datetime
+    ) -> list[tuple[datetime, datetime]]:
+        """Return labelled metric failure windows overlapping the requested history."""
+        with self.database.session() as session:
+            runs = session.scalars(
+                select(SimulationRecord).where(
+                    SimulationRecord.service == service,
+                    SimulationRecord.started_at < end,
+                    SimulationRecord.ended_at > start,
+                )
+            ).all()
+        return [
+            (ensure_utc(run.started_at), ensure_utc(run.ended_at))
+            for run in runs
+            if metric in run.expected_metrics and run.started_at < run.ended_at
+        ]
+
     def list_simulations(self, limit: int = 100) -> list[dict[str, Any]]:
         with self.database.session() as session:
             records = session.scalars(
