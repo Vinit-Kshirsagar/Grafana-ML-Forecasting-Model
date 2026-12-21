@@ -15,7 +15,6 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
-    delete,
     desc,
     func,
     select,
@@ -35,6 +34,8 @@ from predictive_observability.domain import (
     ensure_utc,
     utc_now,
 )
+
+_CORRELATABLE_INCIDENT_STATUSES = ("open", "investigating")
 
 
 class Base(DeclarativeBase):
@@ -454,33 +455,59 @@ class IntelligenceRepository:
             for item in records
         ], total
 
-    def save_incident(self, incident: Incident, is_new: bool = False) -> None:
+    def save_incident(
+        self,
+        incident: Incident,
+        is_new: bool = False,
+        *,
+        new_anomaly_ids: list[str] | None = None,
+        expected_updated_at: datetime | None = None,
+    ) -> bool:
+        """Persist an incident and optionally claim its new anomalies in the same transaction."""
         values = incident.model_dump()
+        correlating = new_anomaly_ids is not None
         with self.database.session() as session:
             existing = session.get(IncidentRecord, incident.incident_id)
-            if existing and not is_new:
-                # Correlation never overwrites an operator-controlled lifecycle status.
+            previous_services = set(
+                session.scalars(
+                    select(IncidentServiceRecord.service).where(
+                        IncidentServiceRecord.incident_id == incident.incident_id
+                    )
+                )
+            )
+            services = previous_services | set(incident.affected_services)
+            if existing is not None:
+                services.update(existing.affected_services)
+            values["affected_services"] = sorted(services)
+            if existing is not None:
+                if is_new:
+                    return False
                 update_values = {
                     key: value
                     for key, value in values.items()
                     if key not in {"incident_id", "status", "created_at"}
                 }
-                session.execute(
+                update_incident = (
                     update(IncidentRecord)
                     .where(IncidentRecord.incident_id == incident.incident_id)
                     .values(**update_values)
                 )
+                if correlating:
+                    update_incident = update_incident.where(
+                        IncidentRecord.status.in_(_CORRELATABLE_INCIDENT_STATUSES),
+                        IncidentRecord.updated_at == expected_updated_at,
+                    )
+                if session.execute(update_incident).rowcount != 1:
+                    return False
             else:
-                session.merge(IncidentRecord(**values))
-            session.execute(
-                delete(IncidentServiceRecord).where(
-                    IncidentServiceRecord.incident_id == incident.incident_id
-                )
-            )
+                if correlating and not is_new:
+                    return False
+                session.add(IncidentRecord(**values))
+                session.flush()
             session.add_all(
                 [
                     IncidentServiceRecord(incident_id=incident.incident_id, service=service)
-                    for service in incident.affected_services
+                    for service in sorted(services - previous_services)
                 ]
             )
             if is_new:
@@ -493,15 +520,28 @@ class IntelligenceRepository:
                         note="Incident created from correlated anomalies",
                     )
                 )
+            if new_anomaly_ids:
+                expected = set(new_anomaly_ids)
+                claimed = session.execute(
+                    update(AnomalyRecord)
+                    .where(
+                        AnomalyRecord.event_id.in_(expected),
+                        AnomalyRecord.incident_id.is_(None),
+                    )
+                    .values(incident_id=incident.incident_id)
+                )
+                if claimed.rowcount != len(expected):
+                    return False
             session.commit()
+            return True
 
     def attach_anomalies(self, incident_id: str, event_ids: list[str]) -> None:
         with self.database.session() as session:
-            records = session.scalars(
-                select(AnomalyRecord).where(AnomalyRecord.event_id.in_(event_ids))
-            ).all()
-            for record in records:
-                record.incident_id = incident_id
+            session.execute(
+                update(AnomalyRecord)
+                .where(AnomalyRecord.event_id.in_(event_ids), AnomalyRecord.incident_id.is_(None))
+                .values(incident_id=incident_id)
+            )
             session.commit()
 
     def unassigned_anomalies(self, since: datetime) -> list[AnomalyEvent]:
@@ -567,7 +607,9 @@ class IntelligenceRepository:
     def open_incidents(self) -> list[Incident]:
         with self.database.session() as session:
             records = session.scalars(
-                select(IncidentRecord).where(IncidentRecord.status.in_(["open", "investigating"]))
+                select(IncidentRecord).where(
+                    IncidentRecord.status.in_(_CORRELATABLE_INCIDENT_STATUSES)
+                )
             ).all()
         return [self._incident(item) for item in records]
 

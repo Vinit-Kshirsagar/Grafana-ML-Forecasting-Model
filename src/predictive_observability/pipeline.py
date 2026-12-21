@@ -71,6 +71,7 @@ class IntelligencePipeline:
             config.dependency_graph(),
             {name: set(item.dependencies) for name, item in config.services.items()},
             config.processing.correlation_window_seconds,
+            max_span_seconds=config.processing.correlation_max_span_seconds,
         )
 
     def _seasonal_period_steps(self) -> int:

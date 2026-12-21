@@ -1,8 +1,10 @@
 from collections import defaultdict
 from datetime import datetime
+from math import isfinite
 from typing import Any
 from uuid import uuid4
 
+from predictive_observability.config import DEFAULT_CORRELATION_MAX_SPAN_SECONDS
 from predictive_observability.domain import (
     AnomalyEvent,
     Incident,
@@ -11,18 +13,88 @@ from predictive_observability.domain import (
 )
 
 _SEVERITY_RANK = {"informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
+_RELATED_INCREASING_METRICS = {
+    frozenset(("cpu_usage_percent", "http_response_duration_seconds")),
+    frozenset(("active_connections", "http_error_rate_percent")),
+}
 
 
 def services_related(first: str, second: str, graph: dict[str, set[str]]) -> bool:
     return first == second or second in graph.get(first, set()) or first in graph.get(second, set())
 
 
+def _observed_increase(event: AnomalyEvent) -> bool:
+    actual = event.evidence.get("actual")
+    predicted = event.evidence.get("predicted")
+    return (
+        isinstance(actual, (int, float))
+        and isinstance(predicted, (int, float))
+        and isfinite(actual)
+        and isfinite(predicted)
+        and actual > predicted
+    )
+
+
+def _compatible_metrics(first: AnomalyEvent, second: AnomalyEvent) -> bool:
+    if (
+        first.service != second.service
+        or first.source != "metrics"
+        or second.source != "metrics"
+        or first.anomaly_type == second.anomaly_type
+    ):
+        return True
+    suffix = "_forecast_deviation"
+    if not (first.anomaly_type.endswith(suffix) and second.anomaly_type.endswith(suffix)):
+        return False
+    pair = frozenset((
+        first.anomaly_type.removesuffix(suffix), second.anomaly_type.removesuffix(suffix)
+    ))
+    return (
+        pair in _RELATED_INCREASING_METRICS
+        and _observed_increase(first)
+        and _observed_increase(second)
+    )
+
+
+def _events_related(
+    first: AnomalyEvent, second: AnomalyEvent, graph: dict[str, set[str]], window_seconds: int
+) -> bool:
+    if (
+        first.dedup_key == second.dedup_key
+        or abs((first.timestamp - second.timestamp).total_seconds()) > window_seconds
+        or not services_related(first.service, second.service, graph)
+    ):
+        return False
+    if first.service == second.service and first.source == second.source == "logs":
+        return first.detector != second.detector or first.anomaly_type == second.anomaly_type
+    return _compatible_metrics(first, second)
+
+
+def _groups_compatible(first: list[AnomalyEvent], second: list[AnomalyEvent]) -> bool:
+    # Shared logs or dependency edges cannot bridge incompatible metrics from one service.
+    return all(
+        _compatible_metrics(left, right)
+        for left in first if left.source == "metrics"
+        for right in second if right.source == "metrics"
+    )
+
+
 def correlate_events(
-    events: list[AnomalyEvent], graph: dict[str, set[str]], window_seconds: int = 120
+    events: list[AnomalyEvent],
+    graph: dict[str, set[str]],
+    window_seconds: int = 120,
+    *,
+    max_span_seconds: int = DEFAULT_CORRELATION_MAX_SPAN_SECONDS,
 ) -> list[list[AnomalyEvent]]:
-    """Connected components over temporal, service and cross-signal relationships."""
-    ordered = sorted(events, key=lambda item: item.timestamp)
+    """Group related events while bounding each component's total time span."""
+    unique: dict[str, AnomalyEvent] = {}
+    for event in events:
+        unique.setdefault(event.dedup_key, event)
+    ordered = sorted(unique.values(), key=lambda item: item.timestamp)
     parent = list(range(len(ordered)))
+    first_seen = [event.timestamp for event in ordered]
+    last_seen = first_seen.copy()
+    members = [[event] for event in ordered]
 
     def find(index: int) -> int:
         while parent[index] != index:
@@ -32,8 +104,20 @@ def correlate_events(
 
     def union(first: int, second: int) -> None:
         root_first, root_second = find(first), find(second)
-        if root_first != root_second:
-            parent[root_second] = root_first
+        if root_first == root_second:
+            return
+        earliest = min(first_seen[root_first], first_seen[root_second])
+        latest = max(last_seen[root_first], last_seen[root_second])
+        if (
+            (latest - earliest).total_seconds() > max_span_seconds
+            or not _groups_compatible(members[root_first], members[root_second])
+        ):
+            return
+        parent[root_second] = root_first
+        first_seen[root_first] = earliest
+        last_seen[root_first] = latest
+        members[root_first].extend(members[root_second])
+        members[root_second].clear()
 
     for first, event in enumerate(ordered):
         for second in range(first + 1, len(ordered)):
@@ -41,12 +125,7 @@ def correlate_events(
             elapsed = (other.timestamp - event.timestamp).total_seconds()
             if elapsed > window_seconds:
                 break
-            same_signal_duplicate = (
-                event.source == other.source
-                and event.service == other.service
-                and event.detector == other.detector
-            )
-            if services_related(event.service, other.service, graph) and not same_signal_duplicate:
+            if _events_related(event, other, graph, window_seconds):
                 union(first, second)
 
     groups: dict[int, list[AnomalyEvent]] = defaultdict(list)
@@ -167,13 +246,15 @@ def build_incident(
     if not events:
         raise ValueError("An incident requires at least one anomaly")
     cause, confidence, ranking = rank_probable_cause(events, dependencies)
-    affected_services = sorted({item.service for item in events})
+    affected_services = {item.service for item in events}
+    if existing:
+        affected_services.update(existing.affected_services)
     max_score = max(item.score for item in events)
     severity = severity_for_score(max_score, "high", len(events))
     existing_severity = existing.severity if existing else "informational"
     if _SEVERITY_RANK[existing_severity] > _SEVERITY_RANK[severity]:
         severity = existing_severity
-    cause_service = cause.split(":", 1)[0] if cause else affected_services[0]
+    cause_service = cause.split(":", 1)[0] if cause else min(affected_services)
     now = utc_now()
     evidence = [
         {
@@ -195,7 +276,7 @@ def build_incident(
         status=existing.status if existing else "open",
         first_seen=min(item.timestamp for item in events),
         last_seen=max(item.timestamp for item in events),
-        affected_services=affected_services,
+        affected_services=sorted(affected_services),
         anomaly_ids=[item.event_id for item in events],
         probable_cause=cause,
         confidence=confidence,
@@ -213,54 +294,82 @@ class CorrelationEngine:
         graph: dict[str, set[str]],
         dependencies: dict[str, set[str]],
         window_seconds: int = 120,
+        *,
+        max_span_seconds: int = DEFAULT_CORRELATION_MAX_SPAN_SECONDS,
     ):
         self.repository = repository
         self.graph = graph
         self.dependencies = dependencies
         self.window_seconds = window_seconds
+        self.max_span_seconds = max_span_seconds
 
     def _matching_incident(
         self, group: list[AnomalyEvent], incidents: list[Incident]
-    ) -> Incident | None:
-        group_services = {item.service for item in group}
+    ) -> tuple[Incident, list[AnomalyEvent]] | None:
         group_start = min(item.timestamp for item in group)
+        group_end = max(item.timestamp for item in group)
         candidates = []
         for incident in incidents:
-            temporal_distance = abs((group_start - incident.last_seen).total_seconds())
-            related = any(
-                services_related(service, existing, self.graph)
-                for service in group_services
-                for existing in incident.affected_services
+            gap = max(
+                (group_start - incident.last_seen).total_seconds(),
+                (incident.first_seen - group_end).total_seconds(),
+                0,
             )
-            if temporal_distance <= self.window_seconds and related:
-                candidates.append((temporal_distance, incident))
-        return min(candidates, key=lambda item: item[0])[1] if candidates else None
+            combined_span = max(group_end, incident.last_seen) - min(
+                group_start, incident.first_seen
+            )
+            if (
+                gap > self.window_seconds
+                or combined_span.total_seconds() > self.max_span_seconds
+            ):
+                continue
+            existing_events = self.repository.incident_anomalies(incident.incident_id)
+            distances = (
+                abs((event.timestamp - existing.timestamp).total_seconds())
+                for event in group
+                for existing in existing_events
+                if _events_related(event, existing, self.graph, self.window_seconds)
+            )
+            closest = min(distances, default=None)
+            if closest is not None and _groups_compatible(group, existing_events):
+                candidates.append((closest, incident, existing_events))
+        if not candidates:
+            return None
+        _, incident, existing_events = min(
+            candidates, key=lambda item: (item[0], item[1].first_seen, item[1].incident_id)
+        )
+        return incident, existing_events
 
     @staticmethod
     def _should_create(group: list[AnomalyEvent]) -> bool:
         highest = max(_SEVERITY_RANK[item.severity] for item in group)
+        signals = {(item.service, item.source, item.anomaly_type) for item in group}
         return highest >= _SEVERITY_RANK["high"] or (
-            len(group) >= 2 and max(item.score for item in group) >= 0.45
+            len(signals) >= 2 and max(item.score for item in group) >= 0.45
         )
 
     def process(self, since: datetime) -> list[str]:
         pending = self.repository.unassigned_anomalies(since)
         open_incidents = self.repository.open_incidents()
         touched: list[str] = []
-        for group in correlate_events(pending, self.graph, self.window_seconds):
-            existing = self._matching_incident(group, open_incidents)
-            if existing is None and not self._should_create(group):
+        for group in correlate_events(
+            pending, self.graph, self.window_seconds, max_span_seconds=self.max_span_seconds
+        ):
+            match = self._matching_incident(group, open_incidents)
+            if match is None and not self._should_create(group):
                 continue
-            all_events = (
-                self.repository.incident_anomalies(existing.incident_id) + group
-                if existing
-                else group
-            )
+            existing, existing_events = match if match else (None, [])
+            all_events = existing_events + group
             incident = build_incident(all_events, self.graph, self.dependencies, existing)
-            self.repository.save_incident(incident, is_new=existing is None)
-            self.repository.attach_anomalies(
-                incident.incident_id, [item.event_id for item in group]
+            saved = self.repository.save_incident(
+                incident,
+                is_new=existing is None,
+                new_anomaly_ids=[item.event_id for item in group],
+                expected_updated_at=existing.updated_at if existing else None,
             )
+            if not saved:
+                open_incidents = self.repository.open_incidents()
+                continue
             touched.append(incident.incident_id)
             open_incidents = [
                 item for item in open_incidents if item.incident_id != incident.incident_id

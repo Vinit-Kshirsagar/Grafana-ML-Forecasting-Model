@@ -4,6 +4,7 @@ processing:
   forecast_horizon_minutes: 15
   retraining_hours: 24
   correlation_window_seconds: 120
+  correlation_max_span_seconds: 180
   min_metric_samples: 6
   min_log_windows: 6
   log_contamination: 0.05

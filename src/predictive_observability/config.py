@@ -4,6 +4,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
+DEFAULT_CORRELATION_MAX_SPAN_SECONDS = 180
+
 
 class ProcessingConfig(BaseModel):
     aggregation_seconds: int = Field(default=60, ge=10)
@@ -11,6 +13,7 @@ class ProcessingConfig(BaseModel):
     forecast_horizon_minutes: int = Field(default=15, ge=1, le=120)
     retraining_hours: int = Field(default=24, ge=1)
     correlation_window_seconds: int = Field(default=120, ge=30)
+    correlation_max_span_seconds: int = Field(default=DEFAULT_CORRELATION_MAX_SPAN_SECONDS, gt=0)
     min_metric_samples: int = Field(default=6, ge=3)
     min_log_windows: int = Field(default=6, ge=3)
     log_contamination: float = Field(default=0.05, gt=0, le=0.25)
