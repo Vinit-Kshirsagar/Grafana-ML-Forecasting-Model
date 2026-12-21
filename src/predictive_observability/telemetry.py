@@ -32,6 +32,11 @@ DATA_AVAILABILITY = Gauge(
     "Aligned observations available to the latest inference",
     ["pipeline", "service"],
 )
+METRIC_SAMPLE_ISSUES = Counter(
+    "ml_metric_sample_issues_total",
+    "Sample issues encountered in Prometheus responses, including overlapping queries",
+    ["service", "metric", "reason"],
+)
 OPEN_INCIDENTS = Gauge("ml_open_incidents", "Current open and investigating incidents")
 WORKER_RUNNING = Gauge("ml_worker_running", "Whether the ML worker loop is running")
 

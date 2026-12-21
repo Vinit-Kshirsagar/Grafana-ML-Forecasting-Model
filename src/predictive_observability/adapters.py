@@ -1,17 +1,19 @@
 import logging
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from time import monotonic, sleep
 from typing import Any, Protocol
 
 import httpx
 import pandas as pd
 
-from predictive_observability.domain import LogRecord, MetricPoint
+from predictive_observability.domain import LogRecord, MetricPoint, ensure_utc
 from predictive_observability.normalisation import (
     deduplicate_and_sort,
     parse_timestamp,
     safe_normalise_log,
 )
+from predictive_observability.telemetry import METRIC_SAMPLE_ISSUES
 
 logger = logging.getLogger(__name__)
 
@@ -81,9 +83,55 @@ class LokiAdapter:
 
 
 class PrometheusAdapter:
-    def __init__(self, base_url: str, timeout: float = 20):
+    def __init__(
+        self,
+        base_url: str,
+        timeout: float = 20,
+        *,
+        query_budget: float | None = None,
+        max_attempts: int = 1,
+        backoff: float = 0.05,
+    ):
         self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self.query_budget = timeout if query_budget is None else query_budget
+        self.max_attempts = max_attempts
+        self.backoff = backoff
         self.client = httpx.Client(timeout=timeout)
+
+    def _query_range(self, params: dict[str, str | int | float]) -> httpx.Response:
+        deadline = monotonic() + self.query_budget
+        delay = self.backoff
+        url = f"{self.base_url}/api/v1/query_range"
+        for attempt in range(1, self.max_attempts + 1):
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise httpx.TimeoutException("Prometheus query budget exhausted")
+            timeout = min(self.timeout, remaining)
+            try:
+                response = self.client.get(
+                    url,
+                    params={**params, "timeout": f"{max(1, int(timeout * 1000))}ms"},
+                    timeout=timeout,
+                )
+                response.raise_for_status()
+            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
+                if attempt == self.max_attempts or monotonic() + delay >= deadline:
+                    raise
+            except httpx.HTTPStatusError as exc:
+                if (
+                    exc.response.status_code not in {500, 502, 503, 504}
+                    or attempt == self.max_attempts
+                    or monotonic() + delay >= deadline
+                ):
+                    raise
+            else:
+                if monotonic() >= deadline:
+                    raise httpx.TimeoutException("Prometheus query budget exhausted")
+                return response
+            sleep(delay)
+            delay *= 2
+        raise RuntimeError("Prometheus requires at least one query attempt")
 
     def query_metrics(
         self,
@@ -95,37 +143,97 @@ class PrometheusAdapter:
         end: datetime,
         step: int,
     ) -> list[MetricPoint]:
-        response = self.client.get(
-            f"{self.base_url}/api/v1/query_range",
-            params={
+        start, end = ensure_utc(start), ensure_utc(end)
+        start_seconds, end_seconds = start.timestamp(), end.timestamp()
+        response = self._query_range(
+            {
                 "query": query,
-                "start": start.timestamp(),
-                "end": end.timestamp(),
+                "start": int(start_seconds) if start.microsecond == 0 else start_seconds,
+                "end": int(end_seconds) if end.microsecond == 0 else end_seconds,
                 "step": f"{step}s",
             },
         )
-        response.raise_for_status()
         payload = response.json()
-        if payload.get("status") != "success":
-            raise RuntimeError(f"Prometheus query failed: {payload}")
-        points: list[MetricPoint] = []
-        for series in payload.get("data", {}).get("result", []):
-            labels = {key: str(value) for key, value in series.get("metric", {}).items()}
-            for timestamp, raw_value in series.get("values", []):
-                try:
-                    value = float(raw_value)
-                    point = MetricPoint(
-                        timestamp=parse_timestamp(timestamp),
-                        service=service,
-                        metric=metric,
-                        value=value,
-                        unit=unit,
-                        labels=labels,
-                    )
-                    points.append(point)
-                except (ValueError, TypeError):
-                    continue
-        return sorted(points, key=lambda item: item.timestamp)
+        data = payload.get("data") if isinstance(payload, dict) else None
+        if (
+            not isinstance(data, dict)
+            or payload.get("status") != "success"
+            or data.get("resultType") != "matrix"
+            or not isinstance(result := data.get("result"), list)
+        ):
+            raise RuntimeError("Expected a successful Prometheus matrix response")
+        if len(result) > 1:
+            raise RuntimeError(f"Prometheus returned {len(result)} series; expected at most one")
+        if not result:
+            return []
+
+        series = result[0]
+        if (
+            not isinstance(series, dict)
+            or not isinstance(raw_labels := series.get("metric"), dict)
+            or not isinstance(samples := series.get("values", []), list)
+            or not isinstance(histograms := series.get("histograms", []), list)
+            or ("values" not in series and "histograms" not in series)
+        ):
+            raise RuntimeError("Invalid series in Prometheus matrix response")
+
+        labels = {key: str(value) for key, value in raw_labels.items()}
+        invalid_samples = len(histograms)
+        out_of_order_samples = duplicate_rows = 0
+        conflicts: set[datetime] = set()
+        points: dict[datetime, MetricPoint] = {}
+        previous_timestamp: datetime | None = None
+        step_duration = timedelta(seconds=step)
+        for sample in samples:
+            try:
+                if not isinstance(sample, list) or len(sample) != 2:
+                    raise ValueError("Expected a timestamp and value pair")
+                raw_timestamp, raw_value = sample
+                if isinstance(raw_timestamp, bool) or isinstance(raw_value, bool):
+                    raise ValueError("Expected a numeric timestamp and value")
+                seconds = float(raw_timestamp)
+                timestamp = datetime.fromtimestamp(seconds, UTC)
+                if (
+                    timestamp.timestamp() != seconds
+                    or not start <= timestamp <= end
+                    or (timestamp - start) % step_duration
+                ):
+                    raise ValueError("Timestamp is outside the requested evaluation grid")
+                point = MetricPoint(
+                    timestamp=timestamp,
+                    service=service,
+                    metric=metric,
+                    value=float(raw_value),
+                    unit=unit,
+                    labels=labels,
+                )
+            except (ValueError, TypeError, OverflowError, OSError):
+                invalid_samples += 1
+                continue
+
+            if previous_timestamp is not None and timestamp < previous_timestamp:
+                out_of_order_samples += 1
+            previous_timestamp = timestamp
+            existing = points.get(timestamp)
+            if existing is None:
+                points[timestamp] = point
+            else:
+                duplicate_rows += 1
+                if existing.value != point.value:
+                    conflicts.add(timestamp)
+
+        diagnostics = {
+            "invalid_samples": invalid_samples,
+            "out_of_order_samples": out_of_order_samples,
+            "duplicate_rows": duplicate_rows,
+            "conflicting_timestamps": len(conflicts),
+        }
+        for reason, count in diagnostics.items():
+            METRIC_SAMPLE_ISSUES.labels(service, metric, reason).inc(count)
+        issues = ", ".join(f"{name}={count}" for name, count in diagnostics.items() if count)
+        if issues:
+            logger.warning("Prometheus sample quality for %s/%s: %s", service, metric, issues)
+        return [points[timestamp] for timestamp in sorted(points.keys() - conflicts)]
 
 
 class CSVLogAdapter:
