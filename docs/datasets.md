@@ -15,20 +15,31 @@ The protocol-v2 evaluator reconstructs event-count vectors from raw scenario CSV
 
 The `Description` column contributes only to the event-count feature vector. Error-description share is retained as a diagnostic, never as the class label. Natural prior metadata comes from `normal_taskId.json` and `failure_taskId.json`, which contain unique task IDs rather than message-filtered subsets.
 
-Required paths for the task-level report:
+Required paths for the full task-level report:
 
 - `data/tracebench/*/event.csv`
 - `data/preprocessed/eventId.json`
 - `data/preprocessed/normal_taskId.json`
 - `data/preprocessed/failure_taskId.json`
 
-Run:
+Run the full experiment when those supplied files are available:
 
 ```bash
 python scripts/evaluate_tracebench_scenarios.py \
+  --data-dir data/tracebench \
+  --event-keys data/preprocessed/eventId.json \
   --scenarios 6 --normal-scenarios 6 --max-tasks 100 --seeds 5 \
   --output docs/reports/tracebench-protocol-v2.json
 ```
+
+For a clean clone with no supplied data, run the committed compact subset instead. It is approximately 26 MB and includes 22 scenario collections plus the required event dictionary and task-ID metadata:
+
+```bash
+python scripts/evaluate_tracebench_scenarios.py --seeds 5 \
+  --output docs/reports/tracebench-subset-evaluation.json
+```
+
+The defaults point to `data/tracebench-subset/`. The compact subset is a deterministic derived artifact for reproducibility and smoke testing; its metrics are a separate provisional experiment and do not replace the full-data report. Its manifest records source and subset hashes and the regeneration command.
 
 The old bounded evaluator is retained only as `scripts/archive/evaluate_tracebench_legacy.py` for reproducing a historical negative result. It has a documented deprecation warning and must not be used for new claims.
 

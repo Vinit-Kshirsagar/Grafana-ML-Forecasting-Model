@@ -38,7 +38,13 @@ python -m predictive_observability.evaluation \
 python -m predictive_observability.evaluation --include-arima \
   --output docs/reports/synthetic-evaluation-arima.json
 
+# Clean-clone compact subset (defaults to data/tracebench-subset)
+python scripts/evaluate_tracebench_scenarios.py --seeds 5 \
+  --output docs/reports/tracebench-subset-evaluation.json
+
+# Full-data run when the supplied TraceBench files are available
 python scripts/evaluate_tracebench_scenarios.py \
+  --data-dir data/tracebench --event-keys data/preprocessed/eventId.json \
   --scenarios 6 --normal-scenarios 6 --max-tasks 100 --seeds 5 \
   --output docs/reports/tracebench-protocol-v2.json
 
@@ -56,6 +62,12 @@ The old TraceBench evaluator is retained only as `scripts/archive/evaluate_trace
 TraceBench protocol v2 labels tasks only from collection names (`AN_`/`COM_` = failure, `NM_` = normal), keeps identical normal vectors in one hash-group split, uses one failure family for threshold calibration and all remaining families for testing, and includes a normal-only threshold baseline. Reports include AP, F1, recall at 1%/5% FPR, sampled and natural-prior metrics, duplicate diagnostics, collection error-description shares, hashes, seeds, family assignments, and thresholds.
 
 BGL uses the supplied Label field, 100-line windows, a chronological 40/20/40 split, and train-only template fitting. The bounded 1M-line prefix is non-stationary; the split is not i.i.d. and metrics are provisional. Transition ablation compares base features with the same split plus transition features.
+
+### Why the sequence features lose to the counting baseline
+
+On this split, the static error-count baseline has AP 0.7131 and F1 0.6184, compared with AP 0.7092 and F1 0.5390 for PCA with transitions and AP 0.4491 and F1 0.5691 for Isolation Forest with transitions. The BGL label is directly associated with alert-level log records, so the severity count already captures much of the supervised signal. Adding order-based features does not add new label information; it adds ten transition dimensions plus a novelty count to a much smaller normal fit population, increasing score variance and the false-positive rate.
+
+The result is also a regime problem, not proof that sequence information is useless. Alert types and their order change substantially between the training, calibration, and test blocks, while many windows share only a handful of templates. A transition vocabulary learned from earlier windows therefore describes a different operating regime and cannot reliably separate the later fault bursts. The correct conclusion is narrower: on this non-stationary BGL split, simple counting is a stronger and cheaper detector. The ablation should be rerun on a workload with stable sessions and compositionally normal but temporally invalid sequences before dismissing sequence models generally.
 
 ## Datasets and limitations
 

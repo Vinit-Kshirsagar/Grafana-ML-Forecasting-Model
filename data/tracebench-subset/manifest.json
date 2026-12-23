@@ -1,0 +1,198 @@
+{
+  "format_version": 1,
+  "protocol": "tracebench-protocol-v2-compact",
+  "seeds": [
+    20261221,
+    20261222,
+    20261223,
+    20261224,
+    20261225
+  ],
+  "max_tasks_per_scenario": 30,
+  "scenario_count": 22,
+  "source_directory": "data\\tracebench",
+  "source_report": "docs\\reports\\tracebench-protocol-v2.json",
+  "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
+  "normal_task_ids_sha256": "d5a285e2f149244f8163d2f453a5094b6ec7636bc241f81386a07a573854bcb1",
+  "failure_task_ids_sha256": "5fec53b4fe0f37f169c7fdf815e259869f0d9f0f6de519d9f3aa2291fcde9109",
+  "scenarios": [
+    {
+      "scenario": "AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "530c3a79b18168b50273322ef4a66cda1b72cc1970f773840112b36ddbd037a7",
+      "subset_path": "tracebench\\AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "e2c92397b94096f939bdae544836e8583f7e7a51a4e73374025106e52d186b94",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "18518c4eadfcc5bd78428c6ceafefb696692a1c926aa7c0762aee2b8921b7f47",
+      "subset_path": "tracebench\\AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "fcb4234dda6cd52352e0f1bec0c459d49ec09d116e970375196cb1b9c7ca3f6a",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "09f0758d957b73d1627bb7869bae8507a9624f79cae0181499875c079f3a2b41",
+      "subset_path": "tracebench\\AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "2f949f2ef1eaa515f17ca2e7ca686bd6c02c997d669e92faf3037cd5e166df31",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "bf21b4c3e9e7f3d77c9bdfee02dc95fb1c3702546a1483aa812b15fba61c0c2c",
+      "subset_path": "tracebench\\AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "183b962470e0d57c6f325699664498cfb6b4877529b92eeb55e99fecf8b27114",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "5cc97b5456c716428badaa70935a47459a43e681984f0551b80de96861e6e6c7",
+      "subset_path": "tracebench\\AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "15788b95e497276a7fb3e4d97b9f1f3deac2174c293cb73e45effa887bd730b2",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "cc9c60d194f402d6d621bd3cfc04cdfc5f24433ae222aa85789d3a76c3a51276",
+      "subset_path": "tracebench\\AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "1eab5a9fa4e803bf47653041a28040f32b3e63234b48eed559d1b84036dfa6de",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Net_slowDN_r_100ms_25FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Net_slowDN_r_100ms_25FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "01c94aa4043a932d5dc8273db3eb1017b3fdd4f679c49c8e4eddaeb0168bced0",
+      "subset_path": "tracebench\\AN_Net_slowDN_r_100ms_25FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "b09473a26ea1e2a1ea4ef44eaef3cc58c63b6311a38c6735b923b901f725e40c",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "source_sha256": "0e76293dbef484c9eda11e273edfa93dc465627c8434dbd12be9fb0056d036d1",
+      "subset_path": "tracebench\\AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "subset_sha256": "6b6e98e45113a8c3b808bc17062f4884e6b978ba7fb9507439c33cee87bf6f21",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT",
+      "source_path": "data\\tracebench\\AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT\\event.csv",
+      "source_sha256": "f5678fbd0dde0ea3d9c2b116fade99da87c0c91f9cdb6f461c6c1146e7d96d21",
+      "subset_path": "tracebench\\AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT\\event.csv",
+      "subset_sha256": "dc774abc925f999a013b7e408f7873f99cb0ed9ee165b13809ec0b34ce43e094",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "source_sha256": "6b0d7ee90c62313da8c6225d477b59125c5a6d522105eaadff1beaea9e74e56a",
+      "subset_path": "tracebench\\AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "subset_sha256": "a7f3f2672eefb852ae39215fd31ad9d0c9dd8be24955090abafcfc395c86700f",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "b79b70b453717ca440e4a17e8f6a20be6563e5cb2e21eacf57684a039c54c421",
+      "subset_path": "tracebench\\AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "66a8d9416cd03a010b212dbcf6c83494b3ef27f509a681918c3f731f228761cb",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "b2d8f749ad69c4fa485f94542c53a24c2b2890db09bb9bd2812fa1158b7a511d",
+      "subset_path": "tracebench\\AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "b150c4739a6113126d62c80d7a90d59001ed3e031c6012e2bb245fd410b7308c",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "source_sha256": "076b95baf7ffcef47bfc851e29ec2c3d83efbd61beda0cc859ed7fbe0d0b5de4",
+      "subset_path": "tracebench\\AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "subset_sha256": "f105143e915984e40be533e3f67e7362da22014469f8b6df91fee0197a114853",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Sys_panicDN_r_02FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Sys_panicDN_r_02FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "3751e7c68c3304e520deaabb1806be5e4393db730f2a31c04789919c2d55902d",
+      "subset_path": "tracebench\\AN_Sys_panicDN_r_02FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "f7d856834590002df29b0e82f2d75d1daadf9d6822fe134c50a86be690f95eff",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "source_sha256": "e11f79a81a1ac2a51b7e26cb168c45eea3fe75399b169b7cd73592c82c595ad8",
+      "subset_path": "tracebench\\AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT\\event.csv",
+      "subset_sha256": "29b81f6ebd7bb4d6854e83298aa4edba00bb25eef103dd03c9f117a9f9b4b7da",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Sys_panicDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Sys_panicDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "source_sha256": "36bde0865fc3b280a6e5744d03531656e32c2f86fb7f0b40cb4783c3ad649127",
+      "subset_path": "tracebench\\AN_Sys_panicDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "subset_sha256": "5018abba79cfbd9cb995abebfab09988a2109ae144cff7a10f83c3e36ced1cbe",
+      "label": "failure"
+    },
+    {
+      "scenario": "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+      "source_path": "data\\tracebench\\AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "source_sha256": "53c353455305e2e916971b847f47106803d4c7bb5fa4555aeb11e6d33fc01fce",
+      "subset_path": "tracebench\\AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT\\event.csv",
+      "subset_sha256": "86cc0ab33604cddd441c1b0816a26f44cb3effd9af5364174a4cc594be1055cc",
+      "label": "failure"
+    },
+    {
+      "scenario": "COM_Sin_Data_rwrpc_1_30C_1to19B_0to120INTR_0to600INTW_0to0INTRPC_60RT_10WT",
+      "source_path": "data\\tracebench\\COM_Sin_Data_rwrpc_1_30C_1to19B_0to120INTR_0to600INTW_0to0INTRPC_60RT_10WT\\event.csv",
+      "source_sha256": "3f3558a61e51e00d59af29eef71f034001e280785c4d3909f655d54eb1a8fc65",
+      "subset_path": "tracebench\\COM_Sin_Data_rwrpc_1_30C_1to19B_0to120INTR_0to600INTW_0to0INTRPC_60RT_10WT\\event.csv",
+      "subset_sha256": "11cf9bcf84b5314cf5fd7f55e8661f34be2b7f61cb9f13e4410f39e71848bbb9",
+      "label": "failure"
+    },
+    {
+      "scenario": "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+      "source_path": "data\\tracebench\\NM_CL_r_01C_1to19B_0to0INT_50RT_10WT\\event.csv",
+      "source_sha256": "0c9d62059e316803aee65f977b9e0cb40813b70a097a4b1020010ce6d07d08e6",
+      "subset_path": "tracebench\\NM_CL_r_01C_1to19B_0to0INT_50RT_10WT\\event.csv",
+      "subset_sha256": "2d034229f4e359b22f0c6bb4b158aef0fa0d7b018e8e1d86ce63efa0388d09f3",
+      "label": "normal"
+    },
+    {
+      "scenario": "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+      "source_path": "data\\tracebench\\NM_CL_r_05C_1to19B_0to120INT_50RT_10WT\\event.csv",
+      "source_sha256": "484f1d0d7c2d338e8bfa0564c92dba804e81bf5a20fa0a5e9ff23fdc5f799610",
+      "subset_path": "tracebench\\NM_CL_r_05C_1to19B_0to120INT_50RT_10WT\\event.csv",
+      "subset_sha256": "11a09609abaa8df7129946bae37d8df9a55e8a7af7427ef82daa82d26ef4c9fa",
+      "label": "normal"
+    },
+    {
+      "scenario": "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+      "source_path": "data\\tracebench\\NM_CL_r_10C_1to19B_0to120INT_50RT_10WT\\event.csv",
+      "source_sha256": "565d3ba4143f25f15db8f28a9283d2b004f5f4d836c4be25e9bde9429883aae8",
+      "subset_path": "tracebench\\NM_CL_r_10C_1to19B_0to120INT_50RT_10WT\\event.csv",
+      "subset_sha256": "2ebf02aeb1d63b37f27c7794ccf907c1138e406e6a9ec356440d338f7c7bf4b4",
+      "label": "normal"
+    },
+    {
+      "scenario": "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+      "source_path": "data\\tracebench\\NM_CL_r_15C_1to19B_0to120INT_50RT_10WT\\event.csv",
+      "source_sha256": "f6e9bb7a792d0173299820915ed4d3521132e0f798e72b5606e5e96d1cd38029",
+      "subset_path": "tracebench\\NM_CL_r_15C_1to19B_0to120INT_50RT_10WT\\event.csv",
+      "subset_sha256": "9a0a40b6a1d45bc9da69dbe4d332fc0de91f950d08c8baa5952f86f8d4d7a74e",
+      "label": "normal"
+    }
+  ],
+  "note": "Derived from read-only TraceBench scenario CSVs; labels remain collection names.",
+  "command": "python scripts/evaluate_tracebench_scenarios.py --scenarios 4 --normal-scenarios 4 --max-tasks 30 --seeds 5"
+}

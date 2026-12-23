@@ -4,11 +4,14 @@
 
 Think of this project as a **smart control room for your applications**. It learns what normal behaviour looks like, spots unusual activity, forecasts near-term trends, and groups related symptoms into evidence-backed incidents.
 
+**Evidence before performance claims:** this repository publicly withdrew its earlier favourable F1 0.8061 result because the evaluation protocol was leaky. Its rolling-origin conformal backtest reports **0.98125 ordinary-traffic coverage** at nominal 0.95 versus **0.01042 coverage on injected incidents**—an explicit demonstration that forecast intervals are not guarantees during faults. Numbers are marked provisional until the protocol in `docs/testing.md#claim-protocol` is satisfied.
+
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
 ![Grafana](https://img.shields.io/badge/Grafana-OSS-F46800?logo=grafana&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
+![CI](https://github.com/anishsmit23/Grafana-ML-Forecasting-Model/actions/workflows/ci.yml/badge.svg)
 
 ---
 
@@ -37,6 +40,10 @@ Think of this project as a **smart control room for your applications**. It lear
 - **Reproducible research:** Offline tests, synthetic experiments, and TraceBench evaluation.
 
 ## Architecture
+
+![Correlated incidents and probable contributing causes in Grafana](docs/images/incident-investigation.png)
+
+The screenshot shows the provisioned **Incident Intelligence** dashboard: incident counts, correlated anomaly volume, probable-cause ranking, affected services, and investigation recommendations. It is an operational view, not a performance benchmark.
 
 ```mermaid
 flowchart LR
@@ -235,13 +242,15 @@ Five seeds on a bounded 1,000,000-line BGL prefix use 100-line windows, a chrono
 
 The chronological BGL distribution is non-stationary; this split is not i.i.d. Results do not establish the PRD log F1 target. Full protocol fields, hashes, and per-seed runs are committed under `docs/reports/`.
 
-### Correlation benchmark
-
-The ten configured scenarios were replayed five times each with jittered timestamps. Baseline top-1 probable-cause accuracy was **1.0**, configured-signal anomaly recall **0.9333**, duplicate-incident rate **0.30**, and exactly-one-target-incident rate **0.70**. One-at-a-time ±0.15 weight perturbations reduced top-1 accuracy to **0.80** for timing −0.15, dependency +0.15, and signal-diversity −0.15; duplicate rate stayed at **0.30**. This is an **offline replay**, not a live stack reset/injection benchmark. The weights are therefore not claimed to be universally robust, and the PRD grouping target remains unproven.
-
 ### Forecast intervals and threshold provenance
 
-The rolling-origin split-conformal backtest (15-step horizon, 16 test origins) reported **0.98125 marginal coverage** at nominal 0.95 and mean interval width **10.1419**; per-horizon coverage is committed in the report. Injected incidents left the band almost always (coverage **0.01042**), as expected because conformal coverage applies to ordinary exchangeable traffic, not injected faults. The longer 144-point holdout coverage was **0.92361** for Seasonal Naive and ETS. The synthetic metric threshold was calibrated on a separate calibration block: **0.7330804636538342**, with held-out F1 **0.8889**. Its source and split are recorded in `config/services.yaml` and the model records.
+The rolling-origin split-conformal backtest (15-step horizon, 16 test origins) reported **0.98125 marginal coverage** at nominal 0.95 and mean interval width **10.1419**; per-horizon coverage is committed in the report. Injected incidents left the band almost always (coverage **0.01042**), as expected because conformal coverage applies to ordinary exchangeable traffic, not injected faults. The longer 144-point holdout coverage was **0.92361** for Seasonal Naive and ETS.
+
+### Synthetic experiments and config replay
+
+The metric threshold was calibrated on a **synthetic** calibration block: **0.7330804636538342**, with held-out F1 **0.8889**. This is a reproducibility experiment, not an operational performance result. Its source and split are recorded in `config/services.yaml` and the model records.
+
+The correlation benchmark is a **config replay**, not a live stack reset/injection benchmark. Events are synthesized from the same scenario configuration used by the ranker, so its baseline top-1 accuracy of **1.0** is not independent evidence. The replay reported configured-signal recall **0.9333**, duplicate-incident rate **0.30**, and exactly-one-target-incident rate **0.70**. One-at-a-time ±0.15 weight perturbations reduced top-1 accuracy to **0.80** for timing −0.15, dependency +0.15, and signal-diversity −0.15; duplicate rate stayed at **0.30**. The weights are not claimed to be universally robust, and the PRD grouping target remains unproven.
 
 ### Verification status
 
@@ -249,7 +258,7 @@ The rolling-origin split-conformal backtest (15-step horizon, 16 test origins) r
 - Three live Prometheus integration tests are opt-in and require a running Compose deployment
 - Compose validation and rebuilt deployment smoke checks passed, including `--require-ml`
 - All three live Prometheus integration tests passed against the rebuilt stack
-- A controlled SIM-03 run produced the expected log and metric anomalies; the live grouping result is provisional and recorded in `docs/reports/live-verification.json`
+- A controlled SIM-03 run produced expected log anomalies first and expected metric anomalies one minute later; the incident formed before the metrics arrived, so grouping remains provisional and is recorded in `docs/reports/live-verification.json`
 
 ### Reproduce the evaluation
 
@@ -260,8 +269,13 @@ Run the synthetic baselines and the protocol-v2 evaluations:
 python -m predictive_observability.evaluation \
   --output docs/reports/synthetic-evaluation.json
 
-# Five family assignments and five model seeds
+# Clean-clone, offline compact-subset run (no full dataset required)
+python scripts/evaluate_tracebench_scenarios.py --seeds 5 \
+  --output docs/reports/tracebench-subset-evaluation.json
+
+# Full-data run, when the supplied TraceBench files are available
 python scripts/evaluate_tracebench_scenarios.py \
+  --data-dir data/tracebench --event-keys data/preprocessed/eventId.json \
   --scenarios 6 --normal-scenarios 6 --max-tasks 100 --seeds 5 \
   --output docs/reports/tracebench-protocol-v2.json
 

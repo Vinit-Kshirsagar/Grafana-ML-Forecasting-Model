@@ -145,8 +145,10 @@ def collect_tracebench(
     *,
     seed: int,
     max_scenarios: int,
+    max_normal_scenarios: int | None = None,
     max_tasks_per_scenario: int = 100,
     failure_families: set[str] | None = None,
+    normal_scenarios: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     keys = load_event_keys(event_keys_path)
     key_to_index = {key: index for index, key in enumerate(keys)}
@@ -178,6 +180,13 @@ def collect_tracebench(
         groups.append(group)
 
     normal_candidates = sorted(path.parent for path in dataset_dir.glob("NM_*/event.csv"))
+    if max_normal_scenarios is not None:
+        normal_candidates = normal_candidates[:max_normal_scenarios]
+    if normal_scenarios:
+        unknown = normal_scenarios - {path.name for path in normal_candidates}
+        if unknown:
+            raise ValueError(f"Unknown normal scenarios: {sorted(unknown)}")
+        normal_candidates = [path for path in normal_candidates if path.name in normal_scenarios]
     normal_groups = []
     for scenario in normal_candidates:
         group = load_trace_vector(
@@ -414,6 +423,7 @@ def run_bounded_evaluation(
         event_keys_path,
         seed=seed,
         max_scenarios=max_scenarios,
+        max_normal_scenarios=max_normal_scenarios,
         max_tasks_per_scenario=max_tasks_per_scenario,
         failure_families=failure_families,
     )

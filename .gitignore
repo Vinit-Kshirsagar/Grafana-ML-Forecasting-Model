@@ -11,7 +11,9 @@ build/
 dist/
 models/
 state/
-data/
+data/*
+!data/tracebench-subset/
+!data/tracebench-subset/**
 reports/*.json
 !reports/.gitkeep
 /work_split/

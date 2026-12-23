@@ -12,13 +12,22 @@ from predictive_observability.tracebench_evaluation import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=Path("data/tracebench"))
-    parser.add_argument("--event-keys", type=Path, default=Path("data/preprocessed/eventId.json"))
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path("data/tracebench-subset/tracebench"),
+        help="Scenario directory; defaults to the committed derived subset.",
+    )
+    parser.add_argument(
+        "--event-keys",
+        type=Path,
+        default=Path("data/tracebench-subset/preprocessed/eventId.json"),
+    )
     parser.add_argument("--seed", type=int, default=20261221)
     parser.add_argument("--seeds", type=int, default=1)
-    parser.add_argument("--scenarios", type=int, default=6)
-    parser.add_argument("--normal-scenarios", type=int, default=6)
-    parser.add_argument("--max-tasks", type=int, default=100)
+    parser.add_argument("--scenarios", type=int, default=4)
+    parser.add_argument("--normal-scenarios", type=int, default=4)
+    parser.add_argument("--max-tasks", type=int, default=30)
     parser.add_argument(
         "--output",
         type=Path,

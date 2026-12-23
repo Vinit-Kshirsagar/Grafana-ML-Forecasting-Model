@@ -1,6 +1,7 @@
 """Download small public evaluation datasets and write a checksum manifest.
 
-The full TraceBench collection remains optional. This command downloads only
+The full TraceBench collection remains optional and is supplied as a committed
+derived subset under data/tracebench-subset. This command downloads only
 explicitly requested public artifacts and never mutates the raw datasets.
 """
 
@@ -19,7 +20,7 @@ ARTIFACTS = {
     "bgl-raw": {
         "url": "https://raw.githubusercontent.com/logpai/loghub/master/BGL/BGL_2k.log",
         "path": "bgl/BGL_2k.log",
-        "sha256": "d1020fd7c08fd50f184f60ae3dfe8e81ee069623",
+        "sha256": "2a819ea540909db682005c9cf948387a40729b5c2e9f19d430e29ce704825496",
     },
     "bgl-full": {
         "url": "https://zenodo.org/api/records/8196385/files/BGL.zip/content",
@@ -27,10 +28,6 @@ ARTIFACTS = {
         "md5": "4452953c470f2d95fcb32d5f6e733f7a",
         "extract_member": "BGL.log",
         "extract_to": "bgl/BGL.log",
-    },
-    "tracebench-event-dictionary": {
-        "url": "https://raw.githubusercontent.com/logpai/TraceBench/master/preprocessed/eventId.json",
-        "path": "preprocessed/eventId.json",
     },
 }
 

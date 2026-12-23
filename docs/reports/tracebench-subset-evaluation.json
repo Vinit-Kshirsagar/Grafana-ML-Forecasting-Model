@@ -1,0 +1,3607 @@
+{
+  "seeds": {
+    "seed_count": 5,
+    "seeds": [
+      20261221,
+      20261222,
+      20261223,
+      20261224,
+      20261225
+    ],
+    "metrics": {
+      "isolation_forest_distribution.calibrated": {
+        "average_precision": {
+          "mean": 0.6156340509425522,
+          "std": 0.17367962005279866,
+          "values": [
+            0.5775705814405971,
+            0.519068710591053,
+            0.9531213277311128,
+            0.46140368754908717,
+            0.567005947400911
+          ]
+        },
+        "precision": {
+          "mean": 0.6490104886505814,
+          "std": 0.2316283009595155,
+          "values": [
+            0.7358300790737888,
+            0.3876507805348303,
+            1.0,
+            0.3970009033538968,
+            0.7245706802903911
+          ]
+        },
+        "recall": {
+          "mean": 0.6533333333333333,
+          "std": 0.31296274380882094,
+          "values": [
+            0.3666666666666667,
+            1.0,
+            0.6555555555555556,
+            1.0,
+            0.24444444444444438
+          ]
+        },
+        "f1": {
+          "mean": 0.5548054172792117,
+          "std": 0.1389391691885325,
+          "values": [
+            0.4894424647863259,
+            0.5587151839246203,
+            0.7919463087248323,
+            0.5683616988375363,
+            0.36556143012274395
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.42073906485671186,
+          "std": 0.45822572201746825,
+          "values": [
+            0.08333333333333333,
+            1.0,
+            0.0,
+            0.9615384615384616,
+            0.058823529411764705
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.1911111111111111,
+          "std": 0.28051099756174697,
+          "values": [
+            0.0,
+            0.0,
+            0.7222222222222222,
+            0.0,
+            0.23333333333333334
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.23777777777777778,
+          "std": 0.2601613934027952,
+          "values": [
+            0.022222222222222223,
+            0.0,
+            0.7222222222222222,
+            0.2111111111111111,
+            0.23333333333333334
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.5532159163978303,
+          "std": 0.08527118066774474,
+          "values": [
+            0.6303556109623832,
+            0.45054360685831196,
+            0.6107144255217435,
+            0.4476596811934093,
+            0.6268062574533034
+          ]
+        }
+      },
+      "isolation_forest_distribution.normal_only_baseline": {
+        "average_precision": {
+          "mean": 0.6156340509425522,
+          "std": 0.17367962005279866,
+          "values": [
+            0.5775705814405971,
+            0.519068710591053,
+            0.9531213277311128,
+            0.46140368754908717,
+            0.567005947400911
+          ]
+        },
+        "precision": {
+          "mean": 0.5125374606165647,
+          "std": 0.26151046406897105,
+          "values": [
+            0.5416424282580161,
+            0.24902388703251727,
+            1.0,
+            0.35427535905863117,
+            0.417745628733659
+          ]
+        },
+        "recall": {
+          "mean": 0.3977777777777779,
+          "std": 0.22215554555255446,
+          "values": [
+            0.3888888888888889,
+            0.33333333333333337,
+            0.7000000000000001,
+            0.03333333333333333,
+            0.5333333333333333
+          ]
+        },
+        "f1": {
+          "mean": 0.41815642682045073,
+          "std": 0.25035062065024605,
+          "values": [
+            0.4527278517528618,
+            0.28507575570892674,
+            0.8235294117647058,
+            0.06093350777255439,
+            0.46851560710320495
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.27074934869052514,
+          "std": 0.24688782210553462,
+          "values": [
+            0.20833333333333334,
+            0.6363636363636364,
+            0.0,
+            0.038461538461538464,
+            0.47058823529411764
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.1911111111111111,
+          "std": 0.28051099756174697,
+          "values": [
+            0.0,
+            0.0,
+            0.7222222222222222,
+            0.0,
+            0.23333333333333334
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.23777777777777778,
+          "std": 0.2601613934027952,
+          "values": [
+            0.022222222222222223,
+            0.0,
+            0.7222222222222222,
+            0.2111111111111111,
+            0.23333333333333334
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.6178397171086007,
+          "std": 0.0632386414255272,
+          "values": [
+            0.6082596745554625,
+            0.72679631199223,
+            0.5876981058702229,
+            0.6318383796909464,
+            0.5346061134341419
+          ]
+        }
+      },
+      "isolation_forest_log1p.calibrated": {
+        "average_precision": {
+          "mean": 0.6379446229603776,
+          "std": 0.1946265926967344,
+          "values": [
+            0.48806815404823967,
+            0.8087415525292789,
+            0.9281584191087562,
+            0.5330563633606459,
+            0.43169862575496726
+          ]
+        },
+        "precision": {
+          "mean": 0.5415749569254322,
+          "std": 0.24096776146767643,
+          "values": [
+            0.5683616988375363,
+            0.3876507805348303,
+            1.0,
+            0.39700090335389676,
+            0.35486140190089815
+          ]
+        },
+        "recall": {
+          "mean": 0.6911111111111111,
+          "std": 0.30089578196601274,
+          "values": [
+            0.4333333333333333,
+            1.0,
+            0.7666666666666667,
+            1.0,
+            0.25555555555555554
+          ]
+        },
+        "f1": {
+          "mean": 0.5567757406681334,
+          "std": 0.18362783510805689,
+          "values": [
+            0.49174661266414954,
+            0.5587151839246203,
+            0.8679245283018869,
+            0.5683616988375362,
+            0.2971306796124738
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.4927978883861236,
+          "std": 0.40993057634624813,
+          "values": [
+            0.20833333333333334,
+            1.0,
+            0.0,
+            0.9615384615384616,
+            0.29411764705882354
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.2866666666666667,
+          "std": 0.352514775104061,
+          "values": [
+            0.0,
+            0.6666666666666666,
+            0.7666666666666667,
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.32,
+          "std": 0.33105890714493696,
+          "values": [
+            0.0,
+            0.6666666666666666,
+            0.7666666666666667,
+            0.16666666666666666,
+            0.0
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.5355144454874018,
+          "std": 0.06384621441897351,
+          "values": [
+            0.5899578608172283,
+            0.4456939696445894,
+            0.5733876393901531,
+            0.4713680562098885,
+            0.5971647013751497
+          ]
+        }
+      },
+      "isolation_forest_log1p.normal_only_baseline": {
+        "average_precision": {
+          "mean": 0.6379446229603776,
+          "std": 0.1946265926967344,
+          "values": [
+            0.48806815404823967,
+            0.8087415525292789,
+            0.9281584191087562,
+            0.5330563633606459,
+            0.43169862575496726
+          ]
+        },
+        "precision": {
+          "mean": 0.4214228918087858,
+          "std": 0.32326417954602443,
+          "values": [
+            0.37140577781005596,
+            0.39874959897549833,
+            1.0,
+            0.0,
+            0.3369590822583747
+          ]
+        },
+        "recall": {
+          "mean": 0.22666666666666663,
+          "std": 0.2594010194445829,
+          "values": [
+            0.07777777777777777,
+            0.6666666666666665,
+            0.01111111111111111,
+            0.0,
+            0.37777777777777777
+          ]
+        },
+        "f1": {
+          "mean": 0.20116467823034895,
+          "std": 0.19524013056651437,
+          "values": [
+            0.1286205413913227,
+            0.49902197771204165,
+            0.021978021978021976,
+            0.0,
+            0.35620285007035846
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.24574934869052517,
+          "std": 0.25802014935247536,
+          "values": [
+            0.08333333333333333,
+            0.6363636363636364,
+            0.0,
+            0.038461538461538464,
+            0.47058823529411764
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.2866666666666667,
+          "std": 0.352514775104061,
+          "values": [
+            0.0,
+            0.6666666666666666,
+            0.7666666666666667,
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.32,
+          "std": 0.33105890714493696,
+          "values": [
+            0.0,
+            0.6666666666666666,
+            0.7666666666666667,
+            0.16666666666666666,
+            0.0
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.6308317553543367,
+          "std": 0.051077635412048364,
+          "values": [
+            0.6118647412103179,
+            0.7241794477350397,
+            0.610401569094599,
+            0.6362475929785186,
+            0.5714654257532081
+          ]
+        }
+      },
+      "pca_reconstruction_distribution.calibrated": {
+        "average_precision": {
+          "mean": 0.9102745947465809,
+          "std": 0.07564694053509032,
+          "values": [
+            0.9199939667649751,
+            1.0,
+            0.9770428692572191,
+            0.8603025806876541,
+            0.794033557023057
+          ]
+        },
+        "precision": {
+          "mean": 0.758048515519312,
+          "std": 0.2963665039458722,
+          "values": [
+            1.0,
+            0.4025917970617291,
+            1.0,
+            0.38765078053483043,
+            1.0
+          ]
+        },
+        "recall": {
+          "mean": 0.6644444444444445,
+          "std": 0.3035103268729394,
+          "values": [
+            0.3444444444444445,
+            1.0,
+            0.6777777777777779,
+            1.0,
+            0.29999999999999993
+          ]
+        },
+        "f1": {
+          "mean": 0.5829331469655544,
+          "std": 0.1191707998846997,
+          "values": [
+            0.5123966942148761,
+            0.5740683752822643,
+            0.8079470198675497,
+            0.5587151839246204,
+            0.4615384615384615
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.3878787878787879,
+          "std": 0.4754389977564894,
+          "values": [
+            0.0,
+            0.9393939393939394,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.788888888888889,
+          "std": 0.1685083432011456,
+          "values": [
+            0.7444444444444445,
+            1.0,
+            0.9555555555555556,
+            0.7,
+            0.5444444444444444
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.8111111111111111,
+          "std": 0.16178021976178933,
+          "values": [
+            0.8,
+            1.0,
+            0.9555555555555556,
+            0.7555555555555555,
+            0.5444444444444444
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.03724710687844777,
+          "std": 0.030470793450229364,
+          "values": [
+            0.05989427864551544,
+            5.991262514726259e-05,
+            0.06011524051427841,
+            3.2009606343308405e-07,
+            0.06616578251123428
+          ]
+        }
+      },
+      "pca_reconstruction_distribution.normal_only_baseline": {
+        "average_precision": {
+          "mean": 0.9102745947465809,
+          "std": 0.07564694053509032,
+          "values": [
+            0.9199939667649751,
+            1.0,
+            0.9770428692572191,
+            0.8603025806876541,
+            0.794033557023057
+          ]
+        },
+        "precision": {
+          "mean": 0.8646356285600293,
+          "std": 0.09827850883216793,
+          "values": [
+            0.921978792896835,
+            0.6762792044217444,
+            0.9423059867165391,
+            0.9234903698213444,
+            0.8591237889436835
+          ]
+        },
+        "recall": {
+          "mean": 0.8066666666666666,
+          "std": 0.15707197375175372,
+          "values": [
+            0.7777777777777778,
+            1.0,
+            0.9555555555555556,
+            0.7333333333333333,
+            0.5666666666666667
+          ]
+        },
+        "f1": {
+          "mean": 0.8199855665660513,
+          "std": 0.08502980282473127,
+          "values": [
+            0.8437615468818953,
+            0.8068813389056344,
+            0.9488845214306527,
+            0.8174994960693107,
+            0.6829009295427633
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.09580381492146199,
+          "std": 0.10390655471527066,
+          "values": [
+            0.041666666666666664,
+            0.30303030303030304,
+            0.037037037037037035,
+            0.038461538461538464,
+            0.058823529411764705
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.788888888888889,
+          "std": 0.1685083432011456,
+          "values": [
+            0.7444444444444445,
+            1.0,
+            0.9555555555555556,
+            0.7,
+            0.5444444444444444
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.8111111111111111,
+          "std": 0.16178021976178933,
+          "values": [
+            0.8,
+            1.0,
+            0.9555555555555556,
+            0.7555555555555555,
+            0.5444444444444444
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.0007669892744161189,
+          "std": 0.0011887814854613873,
+          "values": [
+            0.00010886224481509998,
+            0.003140815068036318,
+            0.0001832725538406521,
+            0.00029158007237128913,
+            0.00011041643301723525
+          ]
+        }
+      },
+      "pca_reconstruction_log1p.calibrated": {
+        "average_precision": {
+          "mean": 0.8788585035225221,
+          "std": 0.10073388548701008,
+          "values": [
+            0.8795494817227019,
+            1.0,
+            0.9690056541616356,
+            0.8251498981178146,
+            0.7205874836104587
+          ]
+        },
+        "precision": {
+          "mean": 0.7583541075786953,
+          "std": 0.29600038632727405,
+          "values": [
+            1.0,
+            0.3876507805348303,
+            1.0,
+            0.404119757358646,
+            1.0
+          ]
+        },
+        "recall": {
+          "mean": 0.7644444444444445,
+          "std": 0.2651251742567864,
+          "values": [
+            0.5777777777777777,
+            1.0,
+            0.9222222222222223,
+            0.9888888888888888,
+            0.3333333333333333
+          ]
+        },
+        "f1": {
+          "mean": 0.6648823483451418,
+          "std": 0.16621652725625355,
+          "values": [
+            0.732394366197183,
+            0.5587151839246203,
+            0.9595375722543353,
+            0.5737646193495707,
+            0.5
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.38461538461538464,
+          "std": 0.47168337590018133,
+          "values": [
+            0.0,
+            1.0,
+            0.0,
+            0.9230769230769231,
+            0.0
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.72,
+          "std": 0.22829480615756137,
+          "values": [
+            0.6888888888888889,
+            1.0,
+            0.9222222222222223,
+            0.6333333333333333,
+            0.35555555555555557
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.7266666666666667,
+          "std": 0.22614318636815203,
+          "values": [
+            0.6888888888888889,
+            1.0,
+            0.9222222222222223,
+            0.6666666666666666,
+            0.35555555555555557
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.0059025132994065645,
+          "std": 0.004818906644097006,
+          "values": [
+            0.009442525915801525,
+            2.650252281455323e-05,
+            0.010434788651764393,
+            3.500947968859691e-06,
+            0.00960524845868349
+          ]
+        }
+      },
+      "pca_reconstruction_log1p.normal_only_baseline": {
+        "average_precision": {
+          "mean": 0.8788585035225221,
+          "std": 0.10073388548701008,
+          "values": [
+            0.8795494817227019,
+            1.0,
+            0.9690056541616356,
+            0.8251498981178146,
+            0.7205874836104587
+          ]
+        },
+        "precision": {
+          "mean": 0.7172349120417254,
+          "std": 0.1568715600398415,
+          "values": [
+            0.8417136115530699,
+            0.5108926343688043,
+            0.759187842848858,
+            0.9138464997883968,
+            0.560533971649498
+          ]
+        },
+        "recall": {
+          "mean": 0.7244444444444444,
+          "std": 0.22721067615326684,
+          "values": [
+            0.7,
+            1.0,
+            0.9222222222222223,
+            0.6444444444444445,
+            0.3555555555555555
+          ]
+        },
+        "f1": {
+          "mean": 0.6928788301126738,
+          "std": 0.13810926452135266,
+          "values": [
+            0.7643436805278113,
+            0.6762792044217444,
+            0.8328008902296791,
+            0.7558579507160842,
+            0.43511242466805017
+          ]
+        },
+        "false_positive_rate": {
+          "mean": 0.21790225025519142,
+          "std": 0.20187206869531193,
+          "values": [
+            0.08333333333333333,
+            0.6060606060606061,
+            0.18518518518518517,
+            0.038461538461538464,
+            0.17647058823529413
+          ]
+        },
+        "recall_at_1_percent_fpr": {
+          "mean": 0.72,
+          "std": 0.22829480615756137,
+          "values": [
+            0.6888888888888889,
+            1.0,
+            0.9222222222222223,
+            0.6333333333333333,
+            0.35555555555555557
+          ]
+        },
+        "recall_at_5_percent_fpr": {
+          "mean": 0.7266666666666667,
+          "std": 0.22614318636815203,
+          "values": [
+            0.6888888888888889,
+            1.0,
+            0.9222222222222223,
+            0.6666666666666666,
+            0.35555555555555557
+          ]
+        },
+        "positive_prior": {
+          "mean": 0.38765078053483043,
+          "std": 0.0,
+          "values": [
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043,
+            0.38765078053483043
+          ]
+        },
+        "sampled_positive_prior": {
+          "mean": 0.7814790669614172,
+          "std": 0.035439897621292286,
+          "values": [
+            0.7894736842105263,
+            0.7317073170731707,
+            0.7692307692307693,
+            0.7758620689655172,
+            0.8411214953271028
+          ]
+        },
+        "threshold": {
+          "mean": 0.0015867112204432487,
+          "std": 0.00011465017619178082,
+          "values": [
+            0.001567751169204712,
+            0.0017803205410018563,
+            0.00146903854329139,
+            0.0016369923250749707,
+            0.0014794535236433148
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "experiment_timestamp": "2026-12-23T14:46:50.119189+00:00",
+      "random_seed": 20261221,
+      "protocol": {
+        "version": 2,
+        "label_source": "collection_name_not_message_text",
+        "normal_split_unit": "identical_vector_hash_group",
+        "calibration": "normal validation plus one calibration family",
+        "test": "all families excluded from threshold calibration",
+        "threshold_rule": "max_f1_on_validation_normal_plus_calibration_failures",
+        "baseline_rule": "normal_only_95th_percentile",
+        "metrics": [
+          "average_precision",
+          "f1",
+          "recall_at_1_percent_fpr",
+          "recall_at_5_percent_fpr"
+        ],
+        "provisional": true
+      },
+      "dataset": {
+        "name": "HDFS TraceBench preprocessed event-count vectors",
+        "directory": "data\\tracebench-subset\\tracebench",
+        "event_dictionary": "data\\tracebench-subset\\preprocessed\\eventId.json",
+        "failure_families_available": 14,
+        "normal_scenarios_available": 4,
+        "failure_families_selected": [
+          "AN_Data_cutBlk",
+          "AN_Net_slowHDFS",
+          "AN_Proc_suspendDN",
+          "AN_Sys_readOnlyDN"
+        ],
+        "normal_scenarios_selected": 4,
+        "max_tasks_per_scenario": 30,
+        "event_features": 2155,
+        "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
+        "natural_normal_tasks": 226767,
+        "natural_failure_tasks": 143556,
+        "natural_positive_prior": 0.38765078053483043,
+        "natural_prior_source": "TraceBench collection taskId files",
+        "normal_scenarios_evaluated": [
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "failure_scenarios_evaluated": [
+          "AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT"
+        ]
+      },
+      "split": {
+        "train_normal": 73,
+        "validation_normal": 23,
+        "test_normal": 24,
+        "calibration_failure": 30,
+        "test_failure": 90,
+        "failure_families_calibration": [
+          "AN_Sys_readOnlyDN"
+        ],
+        "failure_families_test": [
+          "AN_Data_cutBlk",
+          "AN_Net_slowHDFS",
+          "AN_Proc_suspendDN"
+        ],
+        "failure_scenarios_calibration": [
+          "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT"
+        ],
+        "failure_scenarios_test": [
+          "AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ],
+        "normal_scenarios_used": [
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "unique_normal_vectors": 47,
+        "duplicate_normal_vectors": 73,
+        "largest_hash_group": 10,
+        "normal_task_count": 120,
+        "split_unit": "identical_vector_hash_group"
+      },
+      "model": {
+        "isolation_forest": {
+          "n_estimators": 150,
+          "contamination": 0.05,
+          "random_state": 42
+        },
+        "pca": {
+          "variance_retained": 0.95,
+          "random_state": 42,
+          "scaling": "StandardScaler"
+        }
+      },
+      "metrics": {
+        "isolation_forest_log1p": {
+          "detector": "isolation_forest_log1p",
+          "calibrated": {
+            "true_positives": 39,
+            "true_negatives": 19,
+            "false_positives": 5,
+            "false_negatives": 51,
+            "precision": 0.5683616988375363,
+            "recall": 0.4333333333333333,
+            "f1": 0.49174661266414954,
+            "false_positive_rate": 0.20833333333333334,
+            "average_precision": 0.48806815404823967,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 39,
+              "true_negatives": 19,
+              "false_positives": 5,
+              "false_negatives": 51,
+              "precision": 0.8863636363636364,
+              "recall": 0.43333333333333335,
+              "f1": 0.5820895522388059,
+              "false_positive_rate": 0.20833333333333334,
+              "average_precision": 0.8390907110213817,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.0
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.5899578608172283,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 17,
+              "false_positives": 6,
+              "false_negatives": 0,
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1": 0.9090909090909091,
+              "false_positive_rate": 0.2608695652173913
+            },
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 7,
+            "true_negatives": 22,
+            "false_positives": 2,
+            "false_negatives": 83,
+            "precision": 0.37140577781005596,
+            "recall": 0.07777777777777777,
+            "f1": 0.1286205413913227,
+            "false_positive_rate": 0.08333333333333333,
+            "average_precision": 0.48806815404823967,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 7,
+              "true_negatives": 22,
+              "false_positives": 2,
+              "false_negatives": 83,
+              "precision": 0.7777777777777778,
+              "recall": 0.07777777777777778,
+              "f1": 0.1414141414141414,
+              "false_positive_rate": 0.08333333333333333,
+              "average_precision": 0.8390907110213817,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.0
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.6118647412103179,
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_log1p": {
+          "detector": "pca_reconstruction_log1p",
+          "calibrated": {
+            "true_positives": 52,
+            "true_negatives": 24,
+            "false_positives": 0,
+            "false_negatives": 38,
+            "precision": 1.0,
+            "recall": 0.5777777777777777,
+            "f1": 0.732394366197183,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.8795494817227019,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.6888888888888889,
+            "recall_at_5_percent_fpr": 0.6888888888888889,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 52,
+              "true_negatives": 24,
+              "false_positives": 0,
+              "false_negatives": 38,
+              "precision": 1.0,
+              "recall": 0.5777777777777777,
+              "f1": 0.732394366197183,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9671475419904048,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.6888888888888889,
+              "recall_at_5_percent_fpr": 0.6888888888888889
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.009442525915801525,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 23,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 63,
+            "true_negatives": 22,
+            "false_positives": 2,
+            "false_negatives": 27,
+            "precision": 0.8417136115530699,
+            "recall": 0.7,
+            "f1": 0.7643436805278113,
+            "false_positive_rate": 0.08333333333333333,
+            "average_precision": 0.8795494817227019,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.6888888888888889,
+            "recall_at_5_percent_fpr": 0.6888888888888889,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 63,
+              "true_negatives": 22,
+              "false_positives": 2,
+              "false_negatives": 27,
+              "precision": 0.9692307692307692,
+              "recall": 0.7,
+              "f1": 0.8129032258064517,
+              "false_positive_rate": 0.08333333333333333,
+              "average_precision": 0.9671475419904048,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.6888888888888889,
+              "recall_at_5_percent_fpr": 0.6888888888888889
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.001567751169204712,
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 0
+          }
+        },
+        "isolation_forest_distribution": {
+          "detector": "isolation_forest_distribution",
+          "calibrated": {
+            "true_positives": 33,
+            "true_negatives": 22,
+            "false_positives": 2,
+            "false_negatives": 57,
+            "precision": 0.7358300790737888,
+            "recall": 0.3666666666666667,
+            "f1": 0.4894424647863259,
+            "false_positive_rate": 0.08333333333333333,
+            "average_precision": 0.5775705814405971,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.022222222222222223,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 33,
+              "true_negatives": 22,
+              "false_positives": 2,
+              "false_negatives": 57,
+              "precision": 0.9428571428571428,
+              "recall": 0.36666666666666664,
+              "f1": 0.5279999999999999,
+              "false_positive_rate": 0.08333333333333333,
+              "average_precision": 0.8815657341999784,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.022222222222222223
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.6303556109623832,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 23,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 35,
+            "true_negatives": 19,
+            "false_positives": 5,
+            "false_negatives": 55,
+            "precision": 0.5416424282580161,
+            "recall": 0.3888888888888889,
+            "f1": 0.4527278517528618,
+            "false_positive_rate": 0.20833333333333334,
+            "average_precision": 0.5775705814405971,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.022222222222222223,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 35,
+              "true_negatives": 19,
+              "false_positives": 5,
+              "false_negatives": 55,
+              "precision": 0.875,
+              "recall": 0.3888888888888889,
+              "f1": 0.5384615384615385,
+              "false_positive_rate": 0.20833333333333334,
+              "average_precision": 0.8815657341999784,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.022222222222222223
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.6082596745554625,
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_distribution": {
+          "detector": "pca_reconstruction_distribution",
+          "calibrated": {
+            "true_positives": 31,
+            "true_negatives": 24,
+            "false_positives": 0,
+            "false_negatives": 59,
+            "precision": 1.0,
+            "recall": 0.3444444444444445,
+            "f1": 0.5123966942148761,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9199939667649751,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.7444444444444445,
+            "recall_at_5_percent_fpr": 0.8,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 31,
+              "true_negatives": 24,
+              "false_positives": 0,
+              "false_negatives": 59,
+              "precision": 1.0,
+              "recall": 0.34444444444444444,
+              "f1": 0.512396694214876,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9793091525618733,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.7444444444444445,
+              "recall_at_5_percent_fpr": 0.8
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.05989427864551544,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 23,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 70,
+            "true_negatives": 23,
+            "false_positives": 1,
+            "false_negatives": 20,
+            "precision": 0.921978792896835,
+            "recall": 0.7777777777777778,
+            "f1": 0.8437615468818953,
+            "false_positive_rate": 0.041666666666666664,
+            "average_precision": 0.9199939667649751,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7894736842105263,
+            "recall_at_1_percent_fpr": 0.7444444444444445,
+            "recall_at_5_percent_fpr": 0.8,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 70,
+              "true_negatives": 23,
+              "false_positives": 1,
+              "false_negatives": 20,
+              "precision": 0.9859154929577465,
+              "recall": 0.7777777777777778,
+              "f1": 0.8695652173913044,
+              "false_positive_rate": 0.041666666666666664,
+              "average_precision": 0.9793091525618733,
+              "positive_prior": 0.7894736842105263,
+              "sampled_positive_prior": 0.7894736842105263,
+              "recall_at_1_percent_fpr": 0.7444444444444445,
+              "recall_at_5_percent_fpr": 0.8
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.00010886224481509998,
+            "calibration_normal_count": 23,
+            "calibration_failure_count": 0
+          }
+        }
+      },
+      "per_failure_family": [
+        {
+          "family": "AN_Data_cutBlk",
+          "scenario": "AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.5,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 0.06666666666666667,
+              "median_score": 0.551944499319877
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.06666666666666667,
+              "median_score": 0.5316934940202522
+            }
+          }
+        },
+        {
+          "family": "AN_Net_slowHDFS",
+          "scenario": "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.5899578608172283
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.6351879017928885
+            }
+          }
+        },
+        {
+          "family": "AN_Proc_suspendDN",
+          "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.8666666666666667,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 0.23333333333333334,
+              "median_score": 0.577694870274254
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.03333333333333333,
+              "median_score": 0.5804613160652944
+            }
+          }
+        }
+      ],
+      "collection_diagnostics": [
+        {
+          "scenario": "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.03333333333333333
+        },
+        {
+          "scenario": "AN_Data_cutBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.5
+        },
+        {
+          "scenario": "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.8666666666666667
+        }
+      ],
+      "limitations": [
+        "Evaluation uses bounded scenario subsets, not every trace in the supplied dataset.",
+        "Failure labels come from collection names, not message text.",
+        "Normal task splits are grouped by identical vectors, not chronological time.",
+        "Held-out family results are provisional until the full claim protocol is met."
+      ]
+    },
+    {
+      "experiment_timestamp": "2026-12-23T14:46:55.748058+00:00",
+      "random_seed": 20261222,
+      "protocol": {
+        "version": 2,
+        "label_source": "collection_name_not_message_text",
+        "normal_split_unit": "identical_vector_hash_group",
+        "calibration": "normal validation plus one calibration family",
+        "test": "all families excluded from threshold calibration",
+        "threshold_rule": "max_f1_on_validation_normal_plus_calibration_failures",
+        "baseline_rule": "normal_only_95th_percentile",
+        "metrics": [
+          "average_precision",
+          "f1",
+          "recall_at_1_percent_fpr",
+          "recall_at_5_percent_fpr"
+        ],
+        "provisional": true
+      },
+      "dataset": {
+        "name": "HDFS TraceBench preprocessed event-count vectors",
+        "directory": "data\\tracebench-subset\\tracebench",
+        "event_dictionary": "data\\tracebench-subset\\preprocessed\\eventId.json",
+        "failure_families_available": 14,
+        "normal_scenarios_available": 4,
+        "failure_families_selected": [
+          "AN_Sys_readOnlyDN",
+          "AN_Data_corruptMeta",
+          "AN_Net_slowHDFS_rpc",
+          "AN_Data_corruptBlk"
+        ],
+        "normal_scenarios_selected": 4,
+        "max_tasks_per_scenario": 30,
+        "event_features": 2155,
+        "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
+        "natural_normal_tasks": 226767,
+        "natural_failure_tasks": 143556,
+        "natural_positive_prior": 0.38765078053483043,
+        "natural_prior_source": "TraceBench collection taskId files",
+        "normal_scenarios_evaluated": [
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "failure_scenarios_evaluated": [
+          "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT",
+          "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ]
+      },
+      "split": {
+        "train_normal": 58,
+        "validation_normal": 29,
+        "test_normal": 33,
+        "calibration_failure": 30,
+        "test_failure": 90,
+        "failure_families_calibration": [
+          "AN_Data_corruptBlk"
+        ],
+        "failure_families_test": [
+          "AN_Data_corruptMeta",
+          "AN_Net_slowHDFS_rpc",
+          "AN_Sys_readOnlyDN"
+        ],
+        "failure_scenarios_calibration": [
+          "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ],
+        "failure_scenarios_test": [
+          "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT"
+        ],
+        "normal_scenarios_used": [
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "unique_normal_vectors": 47,
+        "duplicate_normal_vectors": 73,
+        "largest_hash_group": 10,
+        "normal_task_count": 120,
+        "split_unit": "identical_vector_hash_group"
+      },
+      "model": {
+        "isolation_forest": {
+          "n_estimators": 150,
+          "contamination": 0.05,
+          "random_state": 42
+        },
+        "pca": {
+          "variance_retained": 0.95,
+          "random_state": 42,
+          "scaling": "StandardScaler"
+        }
+      },
+      "metrics": {
+        "isolation_forest_log1p": {
+          "detector": "isolation_forest_log1p",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 0,
+            "false_positives": 33,
+            "false_negatives": 0,
+            "precision": 0.3876507805348303,
+            "recall": 1.0,
+            "f1": 0.5587151839246203,
+            "false_positive_rate": 1.0,
+            "average_precision": 0.8087415525292789,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 0.6666666666666666,
+            "recall_at_5_percent_fpr": 0.6666666666666666,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 0,
+              "false_positives": 33,
+              "false_negatives": 0,
+              "precision": 0.7317073170731707,
+              "recall": 1.0,
+              "f1": 0.8450704225352113,
+              "false_positive_rate": 1.0,
+              "average_precision": 0.9205860124852183,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 0.6666666666666666,
+              "recall_at_5_percent_fpr": 0.6666666666666666
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.4456939696445894,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 0,
+              "false_positives": 29,
+              "false_negatives": 0,
+              "precision": 0.5084745762711864,
+              "recall": 1.0,
+              "f1": 0.6741573033707865,
+              "false_positive_rate": 1.0
+            },
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 60,
+            "true_negatives": 12,
+            "false_positives": 21,
+            "false_negatives": 30,
+            "precision": 0.39874959897549833,
+            "recall": 0.6666666666666665,
+            "f1": 0.49902197771204165,
+            "false_positive_rate": 0.6363636363636364,
+            "average_precision": 0.8087415525292789,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 0.6666666666666666,
+            "recall_at_5_percent_fpr": 0.6666666666666666,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 60,
+              "true_negatives": 12,
+              "false_positives": 21,
+              "false_negatives": 30,
+              "precision": 0.7407407407407407,
+              "recall": 0.6666666666666666,
+              "f1": 0.7017543859649122,
+              "false_positive_rate": 0.6363636363636364,
+              "average_precision": 0.9205860124852183,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 0.6666666666666666,
+              "recall_at_5_percent_fpr": 0.6666666666666666
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.7241794477350397,
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_log1p": {
+          "detector": "pca_reconstruction_log1p",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 0,
+            "false_positives": 33,
+            "false_negatives": 0,
+            "precision": 0.3876507805348303,
+            "recall": 1.0,
+            "f1": 0.5587151839246203,
+            "false_positive_rate": 1.0,
+            "average_precision": 1.0,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 1.0,
+            "recall_at_5_percent_fpr": 1.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 0,
+              "false_positives": 33,
+              "false_negatives": 0,
+              "precision": 0.7317073170731707,
+              "recall": 1.0,
+              "f1": 0.8450704225352113,
+              "false_positive_rate": 1.0,
+              "average_precision": 0.9999999999999999,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 1.0,
+              "recall_at_5_percent_fpr": 1.0
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 2.650252281455323e-05,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 0,
+              "false_positives": 29,
+              "false_negatives": 0,
+              "precision": 0.5084745762711864,
+              "recall": 1.0,
+              "f1": 0.6741573033707865,
+              "false_positive_rate": 1.0
+            },
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 90,
+            "true_negatives": 13,
+            "false_positives": 20,
+            "false_negatives": 0,
+            "precision": 0.5108926343688043,
+            "recall": 1.0,
+            "f1": 0.6762792044217444,
+            "false_positive_rate": 0.6060606060606061,
+            "average_precision": 1.0,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 1.0,
+            "recall_at_5_percent_fpr": 1.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 13,
+              "false_positives": 20,
+              "false_negatives": 0,
+              "precision": 0.8181818181818182,
+              "recall": 1.0,
+              "f1": 0.9,
+              "false_positive_rate": 0.6060606060606061,
+              "average_precision": 0.9999999999999999,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 1.0,
+              "recall_at_5_percent_fpr": 1.0
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.0017803205410018563,
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 0
+          }
+        },
+        "isolation_forest_distribution": {
+          "detector": "isolation_forest_distribution",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 0,
+            "false_positives": 33,
+            "false_negatives": 0,
+            "precision": 0.3876507805348303,
+            "recall": 1.0,
+            "f1": 0.5587151839246203,
+            "false_positive_rate": 1.0,
+            "average_precision": 0.519068710591053,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 0,
+              "false_positives": 33,
+              "false_negatives": 0,
+              "precision": 0.7317073170731707,
+              "recall": 1.0,
+              "f1": 0.8450704225352113,
+              "false_positive_rate": 1.0,
+              "average_precision": 0.7992614927783458,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.0
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.45054360685831196,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 0,
+              "false_positives": 29,
+              "false_negatives": 0,
+              "precision": 0.5084745762711864,
+              "recall": 1.0,
+              "f1": 0.6741573033707865,
+              "false_positive_rate": 1.0
+            },
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 30,
+            "true_negatives": 12,
+            "false_positives": 21,
+            "false_negatives": 60,
+            "precision": 0.24902388703251727,
+            "recall": 0.33333333333333337,
+            "f1": 0.28507575570892674,
+            "false_positive_rate": 0.6363636363636364,
+            "average_precision": 0.519068710591053,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 30,
+              "true_negatives": 12,
+              "false_positives": 21,
+              "false_negatives": 60,
+              "precision": 0.5882352941176471,
+              "recall": 0.3333333333333333,
+              "f1": 0.42553191489361697,
+              "false_positive_rate": 0.6363636363636364,
+              "average_precision": 0.7992614927783458,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.0
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.72679631199223,
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_distribution": {
+          "detector": "pca_reconstruction_distribution",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 2,
+            "false_positives": 31,
+            "false_negatives": 0,
+            "precision": 0.4025917970617291,
+            "recall": 1.0,
+            "f1": 0.5740683752822643,
+            "false_positive_rate": 0.9393939393939394,
+            "average_precision": 1.0,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 1.0,
+            "recall_at_5_percent_fpr": 1.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 2,
+              "false_positives": 31,
+              "false_negatives": 0,
+              "precision": 0.743801652892562,
+              "recall": 1.0,
+              "f1": 0.8530805687203791,
+              "false_positive_rate": 0.9393939393939394,
+              "average_precision": 1.0,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 1.0,
+              "recall_at_5_percent_fpr": 1.0
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 5.991262514726259e-05,
+            "calibration_metrics": {
+              "true_positives": 29,
+              "true_negatives": 2,
+              "false_positives": 27,
+              "false_negatives": 1,
+              "precision": 0.5178571428571429,
+              "recall": 0.9666666666666667,
+              "f1": 0.6744186046511628,
+              "false_positive_rate": 0.9310344827586207
+            },
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 90,
+            "true_negatives": 23,
+            "false_positives": 10,
+            "false_negatives": 0,
+            "precision": 0.6762792044217444,
+            "recall": 1.0,
+            "f1": 0.8068813389056344,
+            "false_positive_rate": 0.30303030303030304,
+            "average_precision": 1.0,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7317073170731707,
+            "recall_at_1_percent_fpr": 1.0,
+            "recall_at_5_percent_fpr": 1.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 23,
+              "false_positives": 10,
+              "false_negatives": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9473684210526316,
+              "false_positive_rate": 0.30303030303030304,
+              "average_precision": 1.0,
+              "positive_prior": 0.7317073170731707,
+              "sampled_positive_prior": 0.7317073170731707,
+              "recall_at_1_percent_fpr": 1.0,
+              "recall_at_5_percent_fpr": 1.0
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.003140815068036318,
+            "calibration_normal_count": 29,
+            "calibration_failure_count": 0
+          }
+        }
+      },
+      "per_failure_family": [
+        {
+          "family": "AN_Sys_readOnlyDN",
+          "scenario": "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.03333333333333333,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.7579215294145556
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.6909969778174138
+            }
+          }
+        },
+        {
+          "family": "AN_Data_corruptMeta",
+          "scenario": "AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 1.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.6835604585626118
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.7006597594183814
+            }
+          }
+        },
+        {
+          "family": "AN_Net_slowHDFS_rpc",
+          "scenario": "AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT",
+          "tasks": 30,
+          "error_description_task_share": 0.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.7579215294145556
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.7343146715896665
+            }
+          }
+        }
+      ],
+      "collection_diagnostics": [
+        {
+          "scenario": "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.26666666666666666
+        },
+        {
+          "scenario": "AN_Sys_readOnlyDN_w_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.03333333333333333
+        },
+        {
+          "scenario": "AN_Data_corruptMeta_r_40FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 1.0
+        },
+        {
+          "scenario": "AN_Net_slowHDFS_rpc_1000ms_30C_0to0INT_5RT_1WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        }
+      ],
+      "limitations": [
+        "Evaluation uses bounded scenario subsets, not every trace in the supplied dataset.",
+        "Failure labels come from collection names, not message text.",
+        "Normal task splits are grouped by identical vectors, not chronological time.",
+        "Held-out family results are provisional until the full claim protocol is met."
+      ]
+    },
+    {
+      "experiment_timestamp": "2026-12-23T14:47:05.108916+00:00",
+      "random_seed": 20261223,
+      "protocol": {
+        "version": 2,
+        "label_source": "collection_name_not_message_text",
+        "normal_split_unit": "identical_vector_hash_group",
+        "calibration": "normal validation plus one calibration family",
+        "test": "all families excluded from threshold calibration",
+        "threshold_rule": "max_f1_on_validation_normal_plus_calibration_failures",
+        "baseline_rule": "normal_only_95th_percentile",
+        "metrics": [
+          "average_precision",
+          "f1",
+          "recall_at_1_percent_fpr",
+          "recall_at_5_percent_fpr"
+        ],
+        "provisional": true
+      },
+      "dataset": {
+        "name": "HDFS TraceBench preprocessed event-count vectors",
+        "directory": "data\\tracebench-subset\\tracebench",
+        "event_dictionary": "data\\tracebench-subset\\preprocessed\\eventId.json",
+        "failure_families_available": 14,
+        "normal_scenarios_available": 4,
+        "failure_families_selected": [
+          "AN_Net_slowHDFS",
+          "AN_Sys_deadDN",
+          "AN_Proc_suspendDN",
+          "AN_Net_slowDN"
+        ],
+        "normal_scenarios_selected": 4,
+        "max_tasks_per_scenario": 30,
+        "event_features": 2155,
+        "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
+        "natural_normal_tasks": 226767,
+        "natural_failure_tasks": 143556,
+        "natural_positive_prior": 0.38765078053483043,
+        "natural_prior_source": "TraceBench collection taskId files",
+        "normal_scenarios_evaluated": [
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT"
+        ],
+        "failure_scenarios_evaluated": [
+          "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT"
+        ]
+      },
+      "split": {
+        "train_normal": 71,
+        "validation_normal": 22,
+        "test_normal": 27,
+        "calibration_failure": 30,
+        "test_failure": 90,
+        "failure_families_calibration": [
+          "AN_Sys_deadDN"
+        ],
+        "failure_families_test": [
+          "AN_Net_slowDN",
+          "AN_Net_slowHDFS",
+          "AN_Proc_suspendDN"
+        ],
+        "failure_scenarios_calibration": [
+          "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT"
+        ],
+        "failure_scenarios_test": [
+          "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT"
+        ],
+        "normal_scenarios_used": [
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "unique_normal_vectors": 47,
+        "duplicate_normal_vectors": 73,
+        "largest_hash_group": 10,
+        "normal_task_count": 120,
+        "split_unit": "identical_vector_hash_group"
+      },
+      "model": {
+        "isolation_forest": {
+          "n_estimators": 150,
+          "contamination": 0.05,
+          "random_state": 42
+        },
+        "pca": {
+          "variance_retained": 0.95,
+          "random_state": 42,
+          "scaling": "StandardScaler"
+        }
+      },
+      "metrics": {
+        "isolation_forest_log1p": {
+          "detector": "isolation_forest_log1p",
+          "calibrated": {
+            "true_positives": 69,
+            "true_negatives": 27,
+            "false_positives": 0,
+            "false_negatives": 21,
+            "precision": 1.0,
+            "recall": 0.7666666666666667,
+            "f1": 0.8679245283018869,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9281584191087562,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.7666666666666667,
+            "recall_at_5_percent_fpr": 0.7666666666666667,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 69,
+              "true_negatives": 27,
+              "false_positives": 0,
+              "false_negatives": 21,
+              "precision": 1.0,
+              "recall": 0.7666666666666667,
+              "f1": 0.8679245283018869,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9812058966585163,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.7666666666666667,
+              "recall_at_5_percent_fpr": 0.7666666666666667
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.5733876393901531,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 19,
+              "false_positives": 3,
+              "false_negatives": 0,
+              "precision": 0.9090909090909091,
+              "recall": 1.0,
+              "f1": 0.9523809523809523,
+              "false_positive_rate": 0.13636363636363635
+            },
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 1,
+            "true_negatives": 27,
+            "false_positives": 0,
+            "false_negatives": 89,
+            "precision": 1.0,
+            "recall": 0.01111111111111111,
+            "f1": 0.021978021978021976,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9281584191087562,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.7666666666666667,
+            "recall_at_5_percent_fpr": 0.7666666666666667,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 1,
+              "true_negatives": 27,
+              "false_positives": 0,
+              "false_negatives": 89,
+              "precision": 1.0,
+              "recall": 0.011111111111111112,
+              "f1": 0.02197802197802198,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9812058966585163,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.7666666666666667,
+              "recall_at_5_percent_fpr": 0.7666666666666667
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.610401569094599,
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_log1p": {
+          "detector": "pca_reconstruction_log1p",
+          "calibrated": {
+            "true_positives": 83,
+            "true_negatives": 27,
+            "false_positives": 0,
+            "false_negatives": 7,
+            "precision": 1.0,
+            "recall": 0.9222222222222223,
+            "f1": 0.9595375722543353,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9690056541616356,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.9222222222222223,
+            "recall_at_5_percent_fpr": 0.9222222222222223,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 83,
+              "true_negatives": 27,
+              "false_positives": 0,
+              "false_negatives": 7,
+              "precision": 1.0,
+              "recall": 0.9222222222222223,
+              "f1": 0.9595375722543353,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9908974698003526,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.9222222222222223,
+              "recall_at_5_percent_fpr": 0.9222222222222223
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.010434788651764393,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 22,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 83,
+            "true_negatives": 22,
+            "false_positives": 5,
+            "false_negatives": 7,
+            "precision": 0.759187842848858,
+            "recall": 0.9222222222222223,
+            "f1": 0.8328008902296791,
+            "false_positive_rate": 0.18518518518518517,
+            "average_precision": 0.9690056541616356,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.9222222222222223,
+            "recall_at_5_percent_fpr": 0.9222222222222223,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 83,
+              "true_negatives": 22,
+              "false_positives": 5,
+              "false_negatives": 7,
+              "precision": 0.9431818181818182,
+              "recall": 0.9222222222222223,
+              "f1": 0.9325842696629215,
+              "false_positive_rate": 0.18518518518518517,
+              "average_precision": 0.9908974698003526,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.9222222222222223,
+              "recall_at_5_percent_fpr": 0.9222222222222223
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.00146903854329139,
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 0
+          }
+        },
+        "isolation_forest_distribution": {
+          "detector": "isolation_forest_distribution",
+          "calibrated": {
+            "true_positives": 59,
+            "true_negatives": 27,
+            "false_positives": 0,
+            "false_negatives": 31,
+            "precision": 1.0,
+            "recall": 0.6555555555555556,
+            "f1": 0.7919463087248323,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9531213277311128,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.7222222222222222,
+            "recall_at_5_percent_fpr": 0.7222222222222222,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 59,
+              "true_negatives": 27,
+              "false_positives": 0,
+              "false_negatives": 31,
+              "precision": 1.0,
+              "recall": 0.6555555555555556,
+              "f1": 0.7919463087248323,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9896749619387966,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.7222222222222222,
+              "recall_at_5_percent_fpr": 0.7222222222222222
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.6107144255217435,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 22,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 63,
+            "true_negatives": 27,
+            "false_positives": 0,
+            "false_negatives": 27,
+            "precision": 1.0,
+            "recall": 0.7000000000000001,
+            "f1": 0.8235294117647058,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9531213277311128,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.7222222222222222,
+            "recall_at_5_percent_fpr": 0.7222222222222222,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 63,
+              "true_negatives": 27,
+              "false_positives": 0,
+              "false_negatives": 27,
+              "precision": 1.0,
+              "recall": 0.7,
+              "f1": 0.8235294117647058,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9896749619387966,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.7222222222222222,
+              "recall_at_5_percent_fpr": 0.7222222222222222
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.5876981058702229,
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_distribution": {
+          "detector": "pca_reconstruction_distribution",
+          "calibrated": {
+            "true_positives": 61,
+            "true_negatives": 27,
+            "false_positives": 0,
+            "false_negatives": 29,
+            "precision": 1.0,
+            "recall": 0.6777777777777779,
+            "f1": 0.8079470198675497,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.9770428692572191,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.9555555555555556,
+            "recall_at_5_percent_fpr": 0.9555555555555556,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 61,
+              "true_negatives": 27,
+              "false_positives": 0,
+              "false_negatives": 29,
+              "precision": 1.0,
+              "recall": 0.6777777777777778,
+              "f1": 0.8079470198675497,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9924956780098734,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.9555555555555556,
+              "recall_at_5_percent_fpr": 0.9555555555555556
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.06011524051427841,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 22,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 86,
+            "true_negatives": 26,
+            "false_positives": 1,
+            "false_negatives": 4,
+            "precision": 0.9423059867165391,
+            "recall": 0.9555555555555556,
+            "f1": 0.9488845214306527,
+            "false_positive_rate": 0.037037037037037035,
+            "average_precision": 0.9770428692572191,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7692307692307693,
+            "recall_at_1_percent_fpr": 0.9555555555555556,
+            "recall_at_5_percent_fpr": 0.9555555555555556,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 86,
+              "true_negatives": 26,
+              "false_positives": 1,
+              "false_negatives": 4,
+              "precision": 0.9885057471264368,
+              "recall": 0.9555555555555556,
+              "f1": 0.9717514124293786,
+              "false_positive_rate": 0.037037037037037035,
+              "average_precision": 0.9924956780098734,
+              "positive_prior": 0.7692307692307693,
+              "sampled_positive_prior": 0.7692307692307693,
+              "recall_at_1_percent_fpr": 0.9555555555555556,
+              "recall_at_5_percent_fpr": 0.9555555555555556
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.0001832725538406521,
+            "calibration_normal_count": 22,
+            "calibration_failure_count": 0
+          }
+        }
+      },
+      "per_failure_family": [
+        {
+          "family": "AN_Net_slowHDFS",
+          "scenario": "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.5733876393901531
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.9333333333333333,
+              "median_score": 0.6119479465617385
+            }
+          }
+        },
+        {
+          "family": "AN_Proc_suspendDN",
+          "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.8666666666666667,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 0.3,
+              "median_score": 0.5610575429154279
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.03333333333333333,
+              "median_score": 0.5714658548385959
+            }
+          }
+        },
+        {
+          "family": "AN_Net_slowDN",
+          "scenario": "AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.5733876393901531
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.6119479465617385
+            }
+          }
+        }
+      ],
+      "collection_diagnostics": [
+        {
+          "scenario": "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.7
+        },
+        {
+          "scenario": "AN_Net_slowHDFS_w_08ms_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.8666666666666667
+        },
+        {
+          "scenario": "AN_Net_slowDN_w_20ms_02FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        }
+      ],
+      "limitations": [
+        "Evaluation uses bounded scenario subsets, not every trace in the supplied dataset.",
+        "Failure labels come from collection names, not message text.",
+        "Normal task splits are grouped by identical vectors, not chronological time.",
+        "Held-out family results are provisional until the full claim protocol is met."
+      ]
+    },
+    {
+      "experiment_timestamp": "2026-12-23T14:47:12.810351+00:00",
+      "random_seed": 20261224,
+      "protocol": {
+        "version": 2,
+        "label_source": "collection_name_not_message_text",
+        "normal_split_unit": "identical_vector_hash_group",
+        "calibration": "normal validation plus one calibration family",
+        "test": "all families excluded from threshold calibration",
+        "threshold_rule": "max_f1_on_validation_normal_plus_calibration_failures",
+        "baseline_rule": "normal_only_95th_percentile",
+        "metrics": [
+          "average_precision",
+          "f1",
+          "recall_at_1_percent_fpr",
+          "recall_at_5_percent_fpr"
+        ],
+        "provisional": true
+      },
+      "dataset": {
+        "name": "HDFS TraceBench preprocessed event-count vectors",
+        "directory": "data\\tracebench-subset\\tracebench",
+        "event_dictionary": "data\\tracebench-subset\\preprocessed\\eventId.json",
+        "failure_families_available": 14,
+        "normal_scenarios_available": 4,
+        "failure_families_selected": [
+          "AN_Data_cutMeta",
+          "AN_Data_corruptBlk",
+          "AN_Proc_suspendDN",
+          "AN_Data_lossMeta"
+        ],
+        "normal_scenarios_selected": 4,
+        "max_tasks_per_scenario": 30,
+        "event_features": 2155,
+        "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
+        "natural_normal_tasks": 226767,
+        "natural_failure_tasks": 143556,
+        "natural_positive_prior": 0.38765078053483043,
+        "natural_prior_source": "TraceBench collection taskId files",
+        "normal_scenarios_evaluated": [
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "failure_scenarios_evaluated": [
+          "AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ]
+      },
+      "split": {
+        "train_normal": 76,
+        "validation_normal": 18,
+        "test_normal": 26,
+        "calibration_failure": 30,
+        "test_failure": 90,
+        "failure_families_calibration": [
+          "AN_Data_corruptBlk"
+        ],
+        "failure_families_test": [
+          "AN_Data_cutMeta",
+          "AN_Data_lossMeta",
+          "AN_Proc_suspendDN"
+        ],
+        "failure_scenarios_calibration": [
+          "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ],
+        "failure_scenarios_test": [
+          "AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ],
+        "normal_scenarios_used": [
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "unique_normal_vectors": 47,
+        "duplicate_normal_vectors": 73,
+        "largest_hash_group": 10,
+        "normal_task_count": 120,
+        "split_unit": "identical_vector_hash_group"
+      },
+      "model": {
+        "isolation_forest": {
+          "n_estimators": 150,
+          "contamination": 0.05,
+          "random_state": 42
+        },
+        "pca": {
+          "variance_retained": 0.95,
+          "random_state": 42,
+          "scaling": "StandardScaler"
+        }
+      },
+      "metrics": {
+        "isolation_forest_log1p": {
+          "detector": "isolation_forest_log1p",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 1,
+            "false_positives": 25,
+            "false_negatives": 0,
+            "precision": 0.39700090335389676,
+            "recall": 1.0,
+            "f1": 0.5683616988375362,
+            "false_positive_rate": 0.9615384615384616,
+            "average_precision": 0.5330563633606459,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.16666666666666666,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 1,
+              "false_positives": 25,
+              "false_negatives": 0,
+              "precision": 0.782608695652174,
+              "recall": 1.0,
+              "f1": 0.878048780487805,
+              "false_positive_rate": 0.9615384615384616,
+              "average_precision": 0.847789977775201,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.16666666666666666
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.4713680562098885,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 0,
+              "false_positives": 18,
+              "false_negatives": 0,
+              "precision": 0.625,
+              "recall": 1.0,
+              "f1": 0.7692307692307693,
+              "false_positive_rate": 1.0
+            },
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 0,
+            "true_negatives": 25,
+            "false_positives": 1,
+            "false_negatives": 90,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.038461538461538464,
+            "average_precision": 0.5330563633606459,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.16666666666666666,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 0,
+              "true_negatives": 25,
+              "false_positives": 1,
+              "false_negatives": 90,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.038461538461538464,
+              "average_precision": 0.847789977775201,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.16666666666666666
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.6362475929785186,
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_log1p": {
+          "detector": "pca_reconstruction_log1p",
+          "calibrated": {
+            "true_positives": 89,
+            "true_negatives": 2,
+            "false_positives": 24,
+            "false_negatives": 1,
+            "precision": 0.404119757358646,
+            "recall": 0.9888888888888888,
+            "f1": 0.5737646193495707,
+            "false_positive_rate": 0.9230769230769231,
+            "average_precision": 0.8251498981178146,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.6333333333333333,
+            "recall_at_5_percent_fpr": 0.6666666666666666,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 89,
+              "true_negatives": 2,
+              "false_positives": 24,
+              "false_negatives": 1,
+              "precision": 0.7876106194690266,
+              "recall": 0.9888888888888889,
+              "f1": 0.876847290640394,
+              "false_positive_rate": 0.9230769230769231,
+              "average_precision": 0.943621053524967,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.6333333333333333,
+              "recall_at_5_percent_fpr": 0.6666666666666666
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 3.500947968859691e-06,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 0,
+              "false_positives": 18,
+              "false_negatives": 0,
+              "precision": 0.625,
+              "recall": 1.0,
+              "f1": 0.7692307692307693,
+              "false_positive_rate": 1.0
+            },
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 58,
+            "true_negatives": 25,
+            "false_positives": 1,
+            "false_negatives": 32,
+            "precision": 0.9138464997883968,
+            "recall": 0.6444444444444445,
+            "f1": 0.7558579507160842,
+            "false_positive_rate": 0.038461538461538464,
+            "average_precision": 0.8251498981178146,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.6333333333333333,
+            "recall_at_5_percent_fpr": 0.6666666666666666,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 58,
+              "true_negatives": 25,
+              "false_positives": 1,
+              "false_negatives": 32,
+              "precision": 0.9830508474576272,
+              "recall": 0.6444444444444445,
+              "f1": 0.7785234899328859,
+              "false_positive_rate": 0.038461538461538464,
+              "average_precision": 0.943621053524967,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.6333333333333333,
+              "recall_at_5_percent_fpr": 0.6666666666666666
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.0016369923250749707,
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 0
+          }
+        },
+        "isolation_forest_distribution": {
+          "detector": "isolation_forest_distribution",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 1,
+            "false_positives": 25,
+            "false_negatives": 0,
+            "precision": 0.3970009033538968,
+            "recall": 1.0,
+            "f1": 0.5683616988375363,
+            "false_positive_rate": 0.9615384615384616,
+            "average_precision": 0.46140368754908717,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.2111111111111111,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 1,
+              "false_positives": 25,
+              "false_negatives": 0,
+              "precision": 0.782608695652174,
+              "recall": 1.0,
+              "f1": 0.878048780487805,
+              "false_positive_rate": 0.9615384615384616,
+              "average_precision": 0.8122080234344337,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.2111111111111111
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.4476596811934093,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 1,
+              "false_positives": 17,
+              "false_negatives": 0,
+              "precision": 0.6382978723404256,
+              "recall": 1.0,
+              "f1": 0.7792207792207793,
+              "false_positive_rate": 0.9444444444444444
+            },
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 3,
+            "true_negatives": 25,
+            "false_positives": 1,
+            "false_negatives": 87,
+            "precision": 0.35427535905863117,
+            "recall": 0.03333333333333333,
+            "f1": 0.06093350777255439,
+            "false_positive_rate": 0.038461538461538464,
+            "average_precision": 0.46140368754908717,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.2111111111111111,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 3,
+              "true_negatives": 25,
+              "false_positives": 1,
+              "false_negatives": 87,
+              "precision": 0.75,
+              "recall": 0.03333333333333333,
+              "f1": 0.06382978723404256,
+              "false_positive_rate": 0.038461538461538464,
+              "average_precision": 0.8122080234344337,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.2111111111111111
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.6318383796909464,
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_distribution": {
+          "detector": "pca_reconstruction_distribution",
+          "calibrated": {
+            "true_positives": 90,
+            "true_negatives": 0,
+            "false_positives": 26,
+            "false_negatives": 0,
+            "precision": 0.38765078053483043,
+            "recall": 1.0,
+            "f1": 0.5587151839246204,
+            "false_positive_rate": 1.0,
+            "average_precision": 0.8603025806876541,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.7,
+            "recall_at_5_percent_fpr": 0.7555555555555555,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 90,
+              "true_negatives": 0,
+              "false_positives": 26,
+              "false_negatives": 0,
+              "precision": 0.7758620689655172,
+              "recall": 1.0,
+              "f1": 0.8737864077669902,
+              "false_positive_rate": 1.0,
+              "average_precision": 0.9534634422170343,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.7,
+              "recall_at_5_percent_fpr": 0.7555555555555555
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 3.2009606343308405e-07,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 0,
+              "false_positives": 18,
+              "false_negatives": 0,
+              "precision": 0.625,
+              "recall": 1.0,
+              "f1": 0.7692307692307693,
+              "false_positive_rate": 1.0
+            },
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 66,
+            "true_negatives": 25,
+            "false_positives": 1,
+            "false_negatives": 24,
+            "precision": 0.9234903698213444,
+            "recall": 0.7333333333333333,
+            "f1": 0.8174994960693107,
+            "false_positive_rate": 0.038461538461538464,
+            "average_precision": 0.8603025806876541,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.7758620689655172,
+            "recall_at_1_percent_fpr": 0.7,
+            "recall_at_5_percent_fpr": 0.7555555555555555,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 66,
+              "true_negatives": 25,
+              "false_positives": 1,
+              "false_negatives": 24,
+              "precision": 0.9850746268656716,
+              "recall": 0.7333333333333333,
+              "f1": 0.8407643312101911,
+              "false_positive_rate": 0.038461538461538464,
+              "average_precision": 0.9534634422170343,
+              "positive_prior": 0.7758620689655172,
+              "sampled_positive_prior": 0.7758620689655172,
+              "recall_at_1_percent_fpr": 0.7,
+              "recall_at_5_percent_fpr": 0.7555555555555555
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.00029158007237128913,
+            "calibration_normal_count": 18,
+            "calibration_failure_count": 0
+          }
+        }
+      },
+      "per_failure_family": [
+        {
+          "family": "AN_Data_cutMeta",
+          "scenario": "AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.4,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.5082707313682767
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.5108564288394609
+            }
+          }
+        },
+        {
+          "family": "AN_Proc_suspendDN",
+          "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.8666666666666667,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.5903828504109754
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.5903157596330412
+            }
+          }
+        },
+        {
+          "family": "AN_Data_lossMeta",
+          "scenario": "AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 1.0,
+              "median_score": 0.5744584346057567
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 1.0,
+              "median_score": 0.5765130899860622
+            }
+          }
+        }
+      ],
+      "collection_diagnostics": [
+        {
+          "scenario": "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Data_corruptBlk_r_10FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.26666666666666666
+        },
+        {
+          "scenario": "AN_Data_cutMeta_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.4
+        },
+        {
+          "scenario": "AN_Proc_suspendDN_r_20FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.8666666666666667
+        },
+        {
+          "scenario": "AN_Data_lossMeta_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        }
+      ],
+      "limitations": [
+        "Evaluation uses bounded scenario subsets, not every trace in the supplied dataset.",
+        "Failure labels come from collection names, not message text.",
+        "Normal task splits are grouped by identical vectors, not chronological time.",
+        "Held-out family results are provisional until the full claim protocol is met."
+      ]
+    },
+    {
+      "experiment_timestamp": "2026-12-23T14:47:19.908050+00:00",
+      "random_seed": 20261225,
+      "protocol": {
+        "version": 2,
+        "label_source": "collection_name_not_message_text",
+        "normal_split_unit": "identical_vector_hash_group",
+        "calibration": "normal validation plus one calibration family",
+        "test": "all families excluded from threshold calibration",
+        "threshold_rule": "max_f1_on_validation_normal_plus_calibration_failures",
+        "baseline_rule": "normal_only_95th_percentile",
+        "metrics": [
+          "average_precision",
+          "f1",
+          "recall_at_1_percent_fpr",
+          "recall_at_5_percent_fpr"
+        ],
+        "provisional": true
+      },
+      "dataset": {
+        "name": "HDFS TraceBench preprocessed event-count vectors",
+        "directory": "data\\tracebench-subset\\tracebench",
+        "event_dictionary": "data\\tracebench-subset\\preprocessed\\eventId.json",
+        "failure_families_available": 14,
+        "normal_scenarios_available": 4,
+        "failure_families_selected": [
+          "AN_Sys_deadDN",
+          "AN_Data_corruptBlk",
+          "AN_Proc_killDN",
+          "AN_Sys_panicDN"
+        ],
+        "normal_scenarios_selected": 4,
+        "max_tasks_per_scenario": 30,
+        "event_features": 2155,
+        "event_dictionary_sha256": "c22395fb78e03074dfad00f3948171666ac9e5663111525c07a078f0c0d9d3a5",
+        "natural_normal_tasks": 226767,
+        "natural_failure_tasks": 143556,
+        "natural_positive_prior": 0.38765078053483043,
+        "natural_prior_source": "TraceBench collection taskId files",
+        "normal_scenarios_evaluated": [
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "failure_scenarios_evaluated": [
+          "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ]
+      },
+      "split": {
+        "train_normal": 84,
+        "validation_normal": 19,
+        "test_normal": 17,
+        "calibration_failure": 30,
+        "test_failure": 90,
+        "failure_families_calibration": [
+          "AN_Sys_deadDN"
+        ],
+        "failure_families_test": [
+          "AN_Data_corruptBlk",
+          "AN_Proc_killDN",
+          "AN_Sys_panicDN"
+        ],
+        "failure_scenarios_calibration": [
+          "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT"
+        ],
+        "failure_scenarios_test": [
+          "AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT"
+        ],
+        "normal_scenarios_used": [
+          "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT"
+        ],
+        "unique_normal_vectors": 47,
+        "duplicate_normal_vectors": 73,
+        "largest_hash_group": 10,
+        "normal_task_count": 120,
+        "split_unit": "identical_vector_hash_group"
+      },
+      "model": {
+        "isolation_forest": {
+          "n_estimators": 150,
+          "contamination": 0.05,
+          "random_state": 42
+        },
+        "pca": {
+          "variance_retained": 0.95,
+          "random_state": 42,
+          "scaling": "StandardScaler"
+        }
+      },
+      "metrics": {
+        "isolation_forest_log1p": {
+          "detector": "isolation_forest_log1p",
+          "calibrated": {
+            "true_positives": 23,
+            "true_negatives": 12,
+            "false_positives": 5,
+            "false_negatives": 67,
+            "precision": 0.35486140190089815,
+            "recall": 0.25555555555555554,
+            "f1": 0.2971306796124738,
+            "false_positive_rate": 0.29411764705882354,
+            "average_precision": 0.43169862575496726,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 23,
+              "true_negatives": 12,
+              "false_positives": 5,
+              "false_negatives": 67,
+              "precision": 0.8214285714285714,
+              "recall": 0.25555555555555554,
+              "f1": 0.38983050847457623,
+              "false_positive_rate": 0.29411764705882354,
+              "average_precision": 0.8500272925606991,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.0
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.5971647013751497,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 18,
+              "false_positives": 1,
+              "false_negatives": 0,
+              "precision": 0.967741935483871,
+              "recall": 1.0,
+              "f1": 0.9836065573770492,
+              "false_positive_rate": 0.05263157894736842
+            },
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 34,
+            "true_negatives": 9,
+            "false_positives": 8,
+            "false_negatives": 56,
+            "precision": 0.3369590822583747,
+            "recall": 0.37777777777777777,
+            "f1": 0.35620285007035846,
+            "false_positive_rate": 0.47058823529411764,
+            "average_precision": 0.43169862575496726,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.0,
+            "recall_at_5_percent_fpr": 0.0,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 34,
+              "true_negatives": 9,
+              "false_positives": 8,
+              "false_negatives": 56,
+              "precision": 0.8095238095238095,
+              "recall": 0.37777777777777777,
+              "f1": 0.5151515151515151,
+              "false_positive_rate": 0.47058823529411764,
+              "average_precision": 0.8500272925606991,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.0,
+              "recall_at_5_percent_fpr": 0.0
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.5714654257532081,
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_log1p": {
+          "detector": "pca_reconstruction_log1p",
+          "calibrated": {
+            "true_positives": 30,
+            "true_negatives": 17,
+            "false_positives": 0,
+            "false_negatives": 60,
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.7205874836104587,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.35555555555555557,
+            "recall_at_5_percent_fpr": 0.35555555555555557,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 30,
+              "true_negatives": 17,
+              "false_positives": 0,
+              "false_negatives": 60,
+              "precision": 1.0,
+              "recall": 0.3333333333333333,
+              "f1": 0.5,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9449072735026708,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.35555555555555557,
+              "recall_at_5_percent_fpr": 0.35555555555555557
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.00960524845868349,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 19,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 32,
+            "true_negatives": 14,
+            "false_positives": 3,
+            "false_negatives": 58,
+            "precision": 0.560533971649498,
+            "recall": 0.3555555555555555,
+            "f1": 0.43511242466805017,
+            "false_positive_rate": 0.17647058823529413,
+            "average_precision": 0.7205874836104587,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.35555555555555557,
+            "recall_at_5_percent_fpr": 0.35555555555555557,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 32,
+              "true_negatives": 14,
+              "false_positives": 3,
+              "false_negatives": 58,
+              "precision": 0.9142857142857143,
+              "recall": 0.35555555555555557,
+              "f1": 0.512,
+              "false_positive_rate": 0.17647058823529413,
+              "average_precision": 0.9449072735026708,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.35555555555555557,
+              "recall_at_5_percent_fpr": 0.35555555555555557
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.0014794535236433148,
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 0
+          }
+        },
+        "isolation_forest_distribution": {
+          "detector": "isolation_forest_distribution",
+          "calibrated": {
+            "true_positives": 22,
+            "true_negatives": 16,
+            "false_positives": 1,
+            "false_negatives": 68,
+            "precision": 0.7245706802903911,
+            "recall": 0.24444444444444438,
+            "f1": 0.36556143012274395,
+            "false_positive_rate": 0.058823529411764705,
+            "average_precision": 0.567005947400911,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.23333333333333334,
+            "recall_at_5_percent_fpr": 0.23333333333333334,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 22,
+              "true_negatives": 16,
+              "false_positives": 1,
+              "false_negatives": 68,
+              "precision": 0.9565217391304348,
+              "recall": 0.24444444444444444,
+              "f1": 0.3893805309734513,
+              "false_positive_rate": 0.058823529411764705,
+              "average_precision": 0.8941123401190837,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.23333333333333334,
+              "recall_at_5_percent_fpr": 0.23333333333333334
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.6268062574533034,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 18,
+              "false_positives": 1,
+              "false_negatives": 0,
+              "precision": 0.967741935483871,
+              "recall": 1.0,
+              "f1": 0.9836065573770492,
+              "false_positive_rate": 0.05263157894736842
+            },
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 48,
+            "true_negatives": 9,
+            "false_positives": 8,
+            "false_negatives": 42,
+            "precision": 0.417745628733659,
+            "recall": 0.5333333333333333,
+            "f1": 0.46851560710320495,
+            "false_positive_rate": 0.47058823529411764,
+            "average_precision": 0.567005947400911,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.23333333333333334,
+            "recall_at_5_percent_fpr": 0.23333333333333334,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 48,
+              "true_negatives": 9,
+              "false_positives": 8,
+              "false_negatives": 42,
+              "precision": 0.8571428571428571,
+              "recall": 0.5333333333333333,
+              "f1": 0.6575342465753424,
+              "false_positive_rate": 0.47058823529411764,
+              "average_precision": 0.8941123401190837,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.23333333333333334,
+              "recall_at_5_percent_fpr": 0.23333333333333334
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.5346061134341419,
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 0
+          }
+        },
+        "pca_reconstruction_distribution": {
+          "detector": "pca_reconstruction_distribution",
+          "calibrated": {
+            "true_positives": 27,
+            "true_negatives": 17,
+            "false_positives": 0,
+            "false_negatives": 63,
+            "precision": 1.0,
+            "recall": 0.29999999999999993,
+            "f1": 0.4615384615384615,
+            "false_positive_rate": 0.0,
+            "average_precision": 0.794033557023057,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.5444444444444444,
+            "recall_at_5_percent_fpr": 0.5444444444444444,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 27,
+              "true_negatives": 17,
+              "false_positives": 0,
+              "false_negatives": 63,
+              "precision": 1.0,
+              "recall": 0.3,
+              "f1": 0.4615384615384615,
+              "false_positive_rate": 0.0,
+              "average_precision": 0.9561487544169985,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.5444444444444444,
+              "recall_at_5_percent_fpr": 0.5444444444444444
+            },
+            "rule": "max_f1_on_validation_normal_plus_calibration_failures",
+            "threshold": 0.06616578251123428,
+            "calibration_metrics": {
+              "true_positives": 30,
+              "true_negatives": 19,
+              "false_positives": 0,
+              "false_negatives": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0
+            },
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 30
+          },
+          "normal_only_baseline": {
+            "true_positives": 51,
+            "true_negatives": 16,
+            "false_positives": 1,
+            "false_negatives": 39,
+            "precision": 0.8591237889436835,
+            "recall": 0.5666666666666667,
+            "f1": 0.6829009295427633,
+            "false_positive_rate": 0.058823529411764705,
+            "average_precision": 0.794033557023057,
+            "positive_prior": 0.38765078053483043,
+            "sampled_positive_prior": 0.8411214953271028,
+            "recall_at_1_percent_fpr": 0.5444444444444444,
+            "recall_at_5_percent_fpr": 0.5444444444444444,
+            "prior_weighting": "natural_prior",
+            "sampled": {
+              "true_positives": 51,
+              "true_negatives": 16,
+              "false_positives": 1,
+              "false_negatives": 39,
+              "precision": 0.9807692307692307,
+              "recall": 0.5666666666666667,
+              "f1": 0.7183098591549295,
+              "false_positive_rate": 0.058823529411764705,
+              "average_precision": 0.9561487544169985,
+              "positive_prior": 0.8411214953271028,
+              "sampled_positive_prior": 0.8411214953271028,
+              "recall_at_1_percent_fpr": 0.5444444444444444,
+              "recall_at_5_percent_fpr": 0.5444444444444444
+            },
+            "rule": "normal_only_95th_percentile_baseline",
+            "threshold": 0.00011041643301723525,
+            "calibration_normal_count": 19,
+            "calibration_failure_count": 0
+          }
+        }
+      },
+      "per_failure_family": [
+        {
+          "family": "AN_Data_corruptBlk",
+          "scenario": "AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.1,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 0.0,
+              "median_score": 0.5310036449069728
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.0,
+              "median_score": 0.497840919622327
+            }
+          }
+        },
+        {
+          "family": "AN_Proc_killDN",
+          "scenario": "AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 1.0,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 0.7666666666666667,
+              "median_score": 0.6349570759573543
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.7333333333333333,
+              "median_score": 0.637866800311726
+            }
+          }
+        },
+        {
+          "family": "AN_Sys_panicDN",
+          "scenario": "AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "tasks": 30,
+          "error_description_task_share": 0.6333333333333333,
+          "models": {
+            "isolation_forest_log1p": {
+              "detection_rate": 0.0,
+              "median_score": 0.5299205298145617
+            },
+            "isolation_forest_distribution": {
+              "detection_rate": 0.0,
+              "median_score": 0.4834368441624667
+            }
+          }
+        }
+      ],
+      "collection_diagnostics": [
+        {
+          "scenario": "NM_CL_r_01C_1to19B_0to0INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_15C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_10C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "NM_CL_r_05C_1to19B_0to120INT_50RT_10WT",
+          "label": "normal",
+          "task_count": 30,
+          "error_description_task_share": 0.0
+        },
+        {
+          "scenario": "AN_Sys_deadDN_w_03FDN_30C_1to19B_0to600INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.7
+        },
+        {
+          "scenario": "AN_Data_corruptBlk_r_05FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.1
+        },
+        {
+          "scenario": "AN_Proc_killDN_r_45FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 1.0
+        },
+        {
+          "scenario": "AN_Sys_panicDN_r_04FDN_30C_1to19B_0to120INT_15RT_5WT",
+          "label": "failure",
+          "task_count": 30,
+          "error_description_task_share": 0.6333333333333333
+        }
+      ],
+      "limitations": [
+        "Evaluation uses bounded scenario subsets, not every trace in the supplied dataset.",
+        "Failure labels come from collection names, not message text.",
+        "Normal task splits are grouped by identical vectors, not chronological time.",
+        "Held-out family results are provisional until the full claim protocol is met."
+      ]
+    }
+  ]
+}
